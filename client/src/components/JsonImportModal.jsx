@@ -1,6 +1,6 @@
 import { SECTION_LABELS } from '../utils/examSections';
 import '../styles/json-import-modal.css';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { questionAPI } from '../services/api';
 import { toast } from 'react-toastify';
 import {
@@ -108,16 +108,32 @@ const SAMPLE_CODING_JSON = [
   }
 ];
 
-const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
+const JsonImportModal = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  defaultTestName = '',
+  initialSection = '',
+  requireTestName = false,
+  doneButtonLabel = 'View Question Bank',
+}) => {
   const [step, setStep] = useState(1); // 1: Upload, 2: Preview, 3: Result
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [skipDuplicates, setSkipDuplicates] = useState(true);
-  const [defaultSection, setDefaultSection] = useState('');
+  const [defaultSection, setDefaultSection] = useState(initialSection || '');
+  const [testName, setTestName] = useState(defaultTestName || '');
 
   // Response Data from Server
   const [previewData, setPreviewData] = useState(null);
   const [importResult, setImportResult] = useState(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTestName(defaultTestName || '');
+      setDefaultSection(initialSection || '');
+    }
+  }, [isOpen, defaultTestName, initialSection]);
 
   if (!isOpen) return null;
 
@@ -184,6 +200,10 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
   };
 
   const handleValidateFile = async () => {
+    if (requireTestName && !testName.trim()) {
+      toast.warning('Please enter a test name so imported questions can be saved under it');
+      return;
+    }
     if (!file) {
       toast.warning('Please select a JSON file to upload');
       return;
@@ -194,6 +214,7 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('section', defaultSection);
+      if (testName.trim()) formData.append('testName', testName.trim());
       formData.append('validateOnly', 'true');
       formData.append('skipDuplicates', skipDuplicates ? 'true' : 'false');
 
@@ -210,12 +231,17 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
 
   const handleExecuteImport = async () => {
     if (!file) return;
+    if (requireTestName && !testName.trim()) {
+      toast.warning('Please enter a test name before importing');
+      return;
+    }
 
     try {
       setLoading(true);
       const formData = new FormData();
       formData.append('file', file);
       formData.append('section', defaultSection);
+      if (testName.trim()) formData.append('testName', testName.trim());
       formData.append('validateOnly', 'false');
       formData.append('skipDuplicates', skipDuplicates ? 'true' : 'false');
 
@@ -223,7 +249,7 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
       setImportResult(res.data);
       setStep(3);
       toast.success(`${res.data.imported} question(s) imported successfully!`);
-      if (onSuccess) onSuccess();
+      if (onSuccess) onSuccess({ ...res.data, testName: testName.trim() });
     } catch (err) {
       console.error(err);
       toast.error(err.response?.data?.message || 'Failed to import questions');
@@ -237,7 +263,13 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
     setFile(null);
     setPreviewData(null);
     setImportResult(null);
-    setDefaultSection('');
+    setDefaultSection(initialSection || '');
+    setTestName(defaultTestName || '');
+  };
+
+  const handleClose = () => {
+    resetState();
+    if (onClose) onClose();
   };
 
   return (
@@ -256,7 +288,7 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
             <button
               type="button"
               className="btn-close"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Close"
             />
           </div>
@@ -317,6 +349,25 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
                       <Download size={15} /> CSV Template
                     </button>
                   </div>
+                </div>
+
+                <div className="json-import-section-setting mb-3">
+                  <label htmlFor="import-test-name" className="form-label fw-semibold">
+                    {requireTestName ? 'Save under test name *' : 'Folder / Test name (optional)'}
+                  </label>
+                  <input
+                    id="import-test-name"
+                    type="text"
+                    className="form-control"
+                    placeholder="e.g. Mid-Term Coding & Algorithms Assessment"
+                    value={testName}
+                    onChange={(e) => setTestName(e.target.value)}
+                  />
+                  <p className="small text-muted mt-2 mb-0">
+                    {testName.trim()
+                      ? `All imported MCQs and coding problems will be saved in the database under "${testName.trim()}" (category & tag).`
+                      : 'Leave blank to use each item’s own category from the file, or enter a test name to save all imported MCQs and coding problems under it.'}
+                  </p>
                 </div>
 
                 <div className="json-import-section-setting"><label htmlFor="import-default-section" className="form-label fw-semibold">Section for this upload</label><select id="import-default-section" className="form-select" value={defaultSection} onChange={e => setDefaultSection(e.target.value)}><option value="">Use file sections / auto-detect</option>{Object.entries(SECTION_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select><p className="small text-muted mt-2 mb-0">For separate section files, select their section here. For a mixed file, add a section field to each question: aptitude, reasoning, verbal or general. Each question’s section takes priority. Coding problems automatically go to Coding Test.</p></div>
@@ -476,7 +527,9 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
 
                 <h4 className="fw-bold text-body mb-1">Import Process Complete!</h4>
                 <p className="text-muted small mb-4">
-                  Questions have been validated and inserted into the Question Bank.
+                  {testName.trim()
+                    ? `Questions have been saved in the database under "${testName.trim()}".`
+                    : 'Questions have been validated and inserted into the Question Bank.'}
                 </p>
 
                 <div className="row justify-content-center g-3 mb-4">
@@ -509,7 +562,7 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
           <div className="modal-footer json-import-footer">
             {step === 1 && (
               <>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={handleClose}>
                   Cancel
                 </button>
                 <button
@@ -556,8 +609,8 @@ const JsonImportModal = ({ isOpen, onClose, onSuccess }) => {
                 <button type="button" className="btn btn-outline-secondary btn-sm" onClick={resetState}>
                   <RefreshCw size={15} className="me-1" /> Import Another File
                 </button>
-                <button type="button" className="btn btn-primary btn-sm fw-bold px-4" onClick={onClose}>
-                  View Question Bank
+                <button type="button" className="btn btn-primary btn-sm fw-bold px-4" onClick={handleClose}>
+                  {doneButtonLabel}
                 </button>
               </>
             )}

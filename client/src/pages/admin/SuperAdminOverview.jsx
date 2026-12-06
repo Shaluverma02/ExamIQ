@@ -40,10 +40,6 @@ export default function SuperAdminOverview() {
 
   return <div className="workspace-page sa-dashboard">
     <div className="sa-toolbar"><div><span className="ca-eyebrow">ADMINISTRATION / OVERVIEW</span><p>Welcome back, {user?.name?.split(' ')[0] || 'Administrator'}.</p></div><button className="btn btn-outline-secondary" onClick={reload} disabled={loading}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh overview</button></div>
-    <section className="ca-hero">
-      <div className="ca-hero-copy"><span className="ca-eyebrow"><ShieldCheck size={14} /> SUPER ADMIN WORKSPACE</span><h1>One platform.<br /><span>Every institution.</span></h1><p>Keep your colleges, administrators and assessment operations connected, from one place.</p><Link className="ca-hero-button" to="/admin/colleges"><Plus size={17} /> Manage colleges <ArrowUpRight size={17} /></Link></div>
-      <div className="ca-institution"><span className="ca-institution-icon"><Building2 size={34} strokeWidth={1.3} /></span><span className="ca-eyebrow">YOUR INSTITUTION NETWORK</span><h2>{available ? colleges.length : '—'} <small>registered {colleges.length === 1 ? 'college' : 'colleges'}</small></h2><div className="ca-institution-foot"><span>{available ? `${activeColleges} active` : 'Loading institutions'}</span><span>{available ? `${colleges.length - activeColleges} inactive` : 'Please wait'}</span></div></div>
-    </section>
     {error && <CollegeError message={error} retry={reload} />}
     <div className="ca-metric-grid" aria-busy={loading}>
       <CollegeMetric icon={Building2} label="Colleges" note="Your institution network" value={available ? colleges.length : null} tone="violet" />

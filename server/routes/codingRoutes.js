@@ -6,6 +6,7 @@ const {
   createCodingProblem,
   updateCodingProblem,
   deleteCodingProblem,
+  bulkDeleteCodingProblems,
   runTrialCode,
   submitCode,
   startAssessmentSession,
@@ -20,14 +21,15 @@ router.post('/run', validate.execution, runTrialCode);
 router.post('/submit', validate.execution, submitCode);
 router.post('/assessment/start', startAssessmentSession);
 router.post('/assessment/violation', recordViolation);
+router.post('/bulk-delete', authorize('faculty', 'admin', 'college_admin'), bulkDeleteCodingProblems);
 
 router.route('/')
   .get(getCodingProblems)
-  .post(authorize('faculty', 'admin'), createCodingProblem);
+  .post(authorize('faculty', 'admin', 'college_admin'), createCodingProblem);
 
 router.route('/:id')
   .get(getCodingProblemById)
-  .put(authorize('faculty', 'admin'), updateCodingProblem)
-  .delete(authorize('faculty', 'admin'), deleteCodingProblem);
+  .put(authorize('faculty', 'admin', 'college_admin'), updateCodingProblem)
+  .delete(authorize('faculty', 'admin', 'college_admin'), deleteCodingProblem);
 
 module.exports = router;

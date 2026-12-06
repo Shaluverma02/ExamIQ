@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import { Download, FileText, CheckCircle2, Award } from 'lucide-react';
 import { toast } from 'react-toastify';
 
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const PDFPerformanceReport = ({ result, student, exam }) => {
   const handleDownloadPDFReport = () => {
     try {
@@ -15,7 +23,7 @@ const PDFPerformanceReport = ({ result, student, exam }) => {
         <!DOCTYPE html>
         <html>
         <head>
-          <title>ExamiQ Performance Report — ${student?.name || result?.studentId?.name || 'Student'}</title>
+          <title>ExamiQ Performance Report — ${escapeHtml(student?.name || result?.studentId?.name || 'Student')}</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 40px; color: #0f172a; line-height: 1.5; }
             .header { border-bottom: 3px solid #2563eb; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
@@ -26,36 +34,41 @@ const PDFPerformanceReport = ({ result, student, exam }) => {
             .table .label { font-weight: bold; background: #f8fafc; width: 25%; }
             .score-box { background: #f1f5f9; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 25px; border: 1px solid #cbd5e1; }
             .score-title { font-size: 32px; font-weight: 800; color: #1e293b; margin: 0; }
-            .footer { margin-top: 50px; border-top: 1px solid #e2e8f0; padding-top: 15px; text-align: center; color: #94a3b8; font-size: 11px; }
+            .signatures { display: flex; justify-content: space-between; gap: 48px; margin-top: 64px; page-break-inside: avoid; break-inside: avoid; }
+            .signature-box { flex: 1; text-align: center; max-width: 240px; }
+            .signature-space { height: 48px; }
+            .signature-line { border-top: 1.5px solid #334155; padding-top: 8px; font-size: 13px; font-weight: bold; color: #0f172a; }
+            .signature-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+            .footer { margin-top: 36px; border-top: 1px solid #e2e8f0; padding-top: 15px; text-align: center; color: #94a3b8; font-size: 11px; }
           </style>
         </head>
         <body>
           <div class="header">
             <div>
               <h1 class="title">ExamiQ Performance Diagnostic Report</h1>
-              <div style="color: #64748b; font-size: 13px; mt: 4px;">Official Candidate Evaluation & Integrity Summary</div>
+              <div style="color: #64748b; font-size: 13px; margin-top: 4px;">Official Candidate Evaluation &amp; Integrity Summary</div>
             </div>
-            <span class="badge">STATUS: ${(result?.status || 'COMPLETED').toUpperCase()}</span>
+            <span class="badge">STATUS: ${escapeHtml((result?.status || 'COMPLETED').toUpperCase())}</span>
           </div>
 
           <table class="table">
             <tr>
               <td class="label">Candidate Name:</td>
-              <td>${student?.name || result?.studentId?.name || 'N/A'}</td>
+              <td>${escapeHtml(student?.name || result?.studentId?.name || 'N/A')}</td>
               <td class="label">Email:</td>
-              <td>${student?.email || result?.studentId?.email || 'N/A'}</td>
+              <td>${escapeHtml(student?.email || result?.studentId?.email || 'N/A')}</td>
             </tr>
             <tr>
               <td class="label">Assessment Title:</td>
-              <td>${exam?.title || result?.examId?.title || 'Assessment'}</td>
+              <td>${escapeHtml(exam?.title || result?.examId?.title || 'Assessment')}</td>
               <td class="label">Attempt Number:</td>
-              <td>Attempt #${result?.attemptNumber || 1}</td>
+              <td>Attempt #${escapeHtml(result?.attemptNumber || 1)}</td>
             </tr>
           </table>
 
           <div class="score-box">
-            <div class="score-title">${result?.totalScore || 0} / ${result?.totalMarks || 100} (${result?.percentage || 0}%)</div>
-            <div style="color: #475569; font-size: 13px; margin-top: 4px;">Evaluated at: ${new Date(result?.evaluatedAt || Date.now()).toLocaleString()}</div>
+            <div class="score-title">${escapeHtml(result?.totalScore || 0)} / ${escapeHtml(result?.totalMarks || 100)} (${escapeHtml(result?.percentage || 0)}%)</div>
+            <div style="color: #475569; font-size: 13px; margin-top: 4px;">Evaluated at: ${escapeHtml(new Date(result?.evaluatedAt || Date.now()).toLocaleString())}</div>
           </div>
 
           <h3 style="color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Key Performance Takeaways:</h3>
@@ -65,8 +78,21 @@ const PDFPerformanceReport = ({ result, student, exam }) => {
             <li>Proctoring Compliance: Fully monitored under webcam feed and 3-warning anti-cheat policy.</li>
           </ul>
 
+          <div class="signatures">
+            <div class="signature-box">
+              <div class="signature-space"></div>
+              <div class="signature-line">Parent Sign</div>
+              <div class="signature-sub">Parent / Guardian Signature &amp; Date</div>
+            </div>
+            <div class="signature-box">
+              <div class="signature-space"></div>
+              <div class="signature-line">HOD Sign</div>
+              <div class="signature-sub">Head of Department Signature &amp; Seal</div>
+            </div>
+          </div>
+
           <div class="footer">
-            Report Generated Automatically by ExamiQ Assessment System — ${new Date().toLocaleString()}
+            Report Generated Automatically by ExamiQ Assessment System — ${escapeHtml(new Date().toLocaleString())}
           </div>
 
           <script>

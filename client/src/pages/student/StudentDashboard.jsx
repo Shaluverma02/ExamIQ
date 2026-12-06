@@ -3,13 +3,12 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlertCircle, ArrowRight, BookOpen, CalendarDays, CheckCircle2, Circle,
-  ClipboardList, Clock, Code2, FileCheck, Mic, RefreshCw, Sparkles, Target, UserRound,
+  ClipboardList, Clock, Code2, FileCheck, Mic, RefreshCw, Sparkles, UserRound,
 } from 'lucide-react';
 import API, { examAssignmentAPI } from '../../services/api';
 import { AuthContext } from '../../context/AuthContext';
 import StudentProfileModal from '../../components/StudentProfileModal';
 import ResumePdfGenerator from '../../components/ResumePdfGenerator';
-import StudentWelcome from '../../components/student/StudentWelcome';
 import StatCard from '../../components/common/StatCard';
 import EmptyState from '../../components/common/EmptyState';
 
@@ -87,8 +86,6 @@ const StudentDashboard = () => {
   ];
   const completedSectionsCount = profileSections.filter((section) => section.complete).length;
   const profilePercentage = completedSectionsCount * 20;
-  const hour = Number(new Intl.DateTimeFormat('en-IN', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(new Date()));
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const getCount = (section, count) => unavailable.includes(section) ? 'Unavailable' : count;
 
   const practiceCards = [
@@ -97,30 +94,6 @@ const StudentDashboard = () => {
     { title: 'AI interview', description: 'Rehearse your answers and get feedback before the real conversation.', href: '/student/ai-interview', icon: Sparkles, detail: unavailable.includes('interviews') ? 'Recent activity unavailable' : `${practiceStats.interviews} recent attempts`, action: 'Prepare for interviews', accent: 'var(--app-warning)', tone: 'peach' },
     { title: 'Versant practice', description: 'Work on your speaking, listening, and communication skills.', href: '/student/versant', icon: Mic, detail: unavailable.includes('versant') ? 'Recent activity unavailable' : `${practiceStats.versant} recent submissions`, action: 'Practice communication', accent: 'var(--app-success)', tone: 'mint' },
   ];
-
-  // Keep the next-up action aligned with the assignment's actual availability window.
-  const nextUp = !unavailable.includes('assignments')
-    ? assignedExams
-        .map((assignment) => {
-          const isExpired = assignment.endDate && new Date(assignment.endDate) < new Date();
-          const inProgress = assignment.attempt?.status === 'started' && !isExpired;
-          const upcoming = assignment.startDate && new Date(assignment.startDate) > new Date();
-          const completed = assignment.computedStatus === 'completed' || (assignment.attemptsRemaining != null && assignment.attemptsRemaining <= 0);
-          const exhausted = assignment.attemptsRemaining != null && assignment.attemptsRemaining <= 0;
-          return { ...assignment, inProgress, upcoming, isExpired, completed, exhausted, daysLeft: daysLeftFrom(assignment.endDate) };
-        })
-        .filter((assignment) => !assignment.completed && !assignment.exhausted && !assignment.isExpired)
-        .sort((a, b) => {
-          if (a.inProgress !== b.inProgress) return a.inProgress ? -1 : 1;
-          if (a.upcoming !== b.upcoming) return a.upcoming ? 1 : -1;
-          if (a.upcoming && b.upcoming) {
-            return new Date(a.startDate) - new Date(b.startDate);
-          }
-          if (a.daysLeft == null) return 1;
-          if (b.daysLeft == null) return -1;
-          return a.daysLeft - b.daysLeft;
-        })[0]
-    : null;
 
   if (loading) {
     return (
@@ -137,6 +110,10 @@ const StudentDashboard = () => {
   return (
     <div className="workspace-page student-dashboard">
       {navigationState?.assessmentSubmitted && <div className="alert alert-info mb-0" role="status"><strong>Locked for analysis.</strong> Your assessment was submitted successfully. {navigationState.releaseAt ? 'Results unlock on ' + new Date(navigationState.releaseAt).toLocaleString() + '.' : 'Your faculty controls when results are released.'}</div>}
+      <div className="student-dashboard-welcome">
+        <h1>Welcome back, {user?.name?.split(' ')[0] || 'Student'} <span aria-hidden="true">👋</span></h1>
+        <p>Keep learning, practice consistently, and prepare for what comes next.</p>
+      </div>
       <StudentProfileModal
         isOpen={showProfileModal}
         onClose={() => setShowProfileModal(false)}
@@ -147,64 +124,12 @@ const StudentDashboard = () => {
           if (updatedProfile) setProfile(updatedProfile);
         }}
       />
-      <StudentWelcome greeting={greeting} name={user?.name?.split(' ')[0] || 'Student'} />
-
       {unavailable.length > 0 && (
         <div className="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center gap-3 mb-0" role="alert">
           <AlertCircle size={20} className="flex-shrink-0" aria-hidden="true" />
           <span className="small flex-grow-1">Some dashboard details could not be loaded. You can still open your assessments and practice tools.</span>
           <button type="button" className="btn btn-outline-secondary btn-sm flex-shrink-0" onClick={fetchDashboardData}><RefreshCw size={14} /> Retry</button>
         </div>
-      )}
-
-      {nextUp && (
-        <section
-          aria-labelledby="next-up-heading"
-          className="student-next-up position-relative overflow-hidden"
-        >
-          <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
-            <div className="d-flex align-items-start gap-3">
-              <span
-                className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                style={{ width: 44, height: 44, background: 'rgba(255,255,255,0.15)' }}
-              >
-                <Target size={22} />
-              </span>
-              <div>
-                <div className="small text-uppercase-none" style={{ color: 'rgba(255,255,255,0.7)' }} id="next-up-heading">
-                  {nextUp.inProgress ? 'Pick up where you left off' : nextUp.upcoming ? 'Scheduled for later' : 'Up next'}
-                </div>
-                <h2 className="h5 fw-bold mb-1 mt-1">{nextUp.title || nextUp.examId?.title || 'Faculty assessment'}</h2>
-                <div className="d-flex flex-wrap align-items-center gap-3 small" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                  {(nextUp.duration || nextUp.examId?.duration) && (
-                    <span className="d-inline-flex align-items-center gap-1">
-                      <Clock size={14} /> {nextUp.duration || nextUp.examId?.duration} min
-                    </span>
-                  )}
-                  <span className="d-inline-flex align-items-center gap-1">
-                    <CalendarDays size={14} /> {nextUp.upcoming
-                      ? `Opens ${formatDate(nextUp.startDate)}`
-                      : daysLeftLabel(nextUp.daysLeft)}
-                  </span>
-                </div>
-              </div>
-            </div>
-            {nextUp.upcoming ? (
-              <Link to="/student/exams" className="btn btn-light fw-semibold flex-shrink-0 align-self-start align-self-md-center">
-                View schedule <ArrowRight size={15} />
-              </Link>
-            ) : (
-              <Link
-                to={(nextUp.examId?._id || (typeof nextUp.examId === 'string' ? nextUp.examId : null))
-                  ? `/student/exam/${nextUp.examId?._id || nextUp.examId}/overview`
-                  : '/student/exams'}
-                className="btn btn-light fw-semibold flex-shrink-0 align-self-start align-self-md-center"
-              >
-                {nextUp.inProgress ? 'Resume assessment' : 'Start assessment'} <ArrowRight size={15} />
-              </Link>
-            )}
-          </div>
-        </section>
       )}
 
       <div className="row g-3">

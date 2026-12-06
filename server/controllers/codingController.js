@@ -922,7 +922,8 @@ exports.deleteCodingProblem = async (
     /**
      * Delete test cases.
      */
-    if (req.user.role !== 'admin' && String(problem.createdBy) !== String(req.user._id)) return res.status(403).json({ success: false, message: 'Not authorized to delete this coding problem' });
+    const isAdminUser = ['admin', 'college_admin'].includes(req.user.role) || ['admin', 'college_admin'].includes(req.membershipRole);
+    if (!isAdminUser && String(problem.createdBy) !== String(req.user._id)) return res.status(403).json({ success: false, message: 'Not authorized to delete this coding problem' });
     await TestCase.deleteMany({
       codingProblemId:
         problem._id,
@@ -943,6 +944,63 @@ exports.deleteCodingProblem = async (
 
       message:
         'Coding problem deleted successfully',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.bulkDeleteCodingProblems = async (req, res, next) => {
+  try {
+    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const validIds = [...new Set(rawIds.map((id) => String(id).trim()).filter((id) => /^[a-fA-F0-9]{24}$/.test(id)))];
+
+    if (validIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Provide at least one valid coding problem ID to delete',
+      });
+    }
+
+    const isAdminUser = ['admin', 'college_admin'].includes(req.user.role) || ['admin', 'college_admin'].includes(req.membershipRole);
+    const filter = {
+      _id: { $in: validIds },
+      ...(req.collegeId ? { collegeId: req.collegeId } : {}),
+    };
+
+    const collegeProblems = await CodingProblem.find(filter).select('_id createdBy');
+    if (collegeProblems.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'No matching coding problems found',
+      });
+    }
+
+    const authorizedProblems = isAdminUser
+      ? collegeProblems
+      : collegeProblems.filter((problem) => String(problem.createdBy) === String(req.user._id));
+
+    if (authorizedProblems.length === 0) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only delete coding problems created by you (or sign in as an admin).',
+      });
+    }
+
+    const targetIds = authorizedProblems.map((problem) => problem._id);
+    const skippedCount = collegeProblems.length - authorizedProblems.length;
+
+    await TestCase.deleteMany({ codingProblemId: { $in: targetIds } });
+    await CodingSubmission.deleteMany({ problemId: { $in: targetIds } });
+    await CodingProblem.deleteMany({ _id: { $in: targetIds } });
+
+    res.status(200).json({
+      success: true,
+      deletedCount: targetIds.length,
+      skippedCount,
+      message: skippedCount > 0
+        ? `${targetIds.length} coding problem${targetIds.length === 1 ? '' : 's'} deleted (${skippedCount} created by other users skipped)`
+        : `${targetIds.length} coding problem${targetIds.length === 1 ? '' : 's'} deleted successfully`,
     });
   } catch (err) {
     next(err);

@@ -76,7 +76,7 @@ const ExamOverview = () => {
             <Link to="/student/exams" className="exam-overview-back"><ArrowLeft size={16} /> Back to assessments</Link>
             <span className="exam-setup-eyebrow"><ShieldCheck size={16} /> Assessment overview</span>
             <h1>{exam.title}</h1>
-            <p>{exam.description || 'Review the test instructions and question breakdown before starting.'}</p>
+            <p>{exam.description || 'Review the test instructions and section breakdown before starting.'}</p>
           </div>
           <ThemeToggle />
         </header>
@@ -113,28 +113,6 @@ const ExamOverview = () => {
                       </tr>
                     ))}
                     <tr className="exam-overview-total"><th scope="row">All sections</th><td>{totalItems}</td><td>{sections.reduce((sum, section) => sum + section.items.reduce((sectionSum, { item }) => sectionSum + (Number(item.marks) || 0), 0), 0)}</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section className="exam-overview-card">
-              <div className="exam-overview-section-heading">
-                <div><h2>Question-wise marks</h2><p>Marks awarded for each question or coding problem.</p></div>
-              </div>
-              <div className="table-responsive">
-                <table className="table exam-overview-table exam-overview-question-table align-middle mb-0">
-                  <thead><tr><th>#</th><th>Question / problem</th><th>Section</th><th>Marks</th></tr></thead>
-                  <tbody>
-                    {sections.flatMap((section) => section.items.map(({ item, index }, sectionIndex) => (
-                      <tr key={`${section.id}-${item._id}`}>
-                        <td>{section.kind === 'coding' ? `C${sectionIndex + 1}` : `Q${index + 1}`}</td>
-                        <td className="exam-overview-question-text">{item.questionText || item.title || 'Question'}</td>
-                        <td>{section.label}</td>
-                        <td>{Number(item.marks) || 0}</td>
-                      </tr>
-                    )))}
-                    {totalItems === 0 && <tr><td colSpan="4" className="text-center text-muted py-4">No questions are available for this assessment.</td></tr>}
                   </tbody>
                 </table>
               </div>

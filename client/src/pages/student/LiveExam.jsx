@@ -11,6 +11,7 @@ import AudioProctor from '../../components/AudioProctor';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Button from '../../components/common/Button';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import ResizableSplitPane from '../../components/common/ResizableSplitPane';
 import { toast } from 'react-toastify';
 import '../../styles/student.css';
 import '../../styles/live-exam.css';
@@ -40,6 +41,7 @@ import {
   Monitor,
   ArrowRight,
   Award,
+  Terminal,
 } from 'lucide-react';
 
 const LiveExam = () => {
@@ -81,6 +83,8 @@ const LiveExam = () => {
   const [selectedOptions, setSelectedOptions] = useState([]);
   const [answerSaveState, setAnswerSaveState] = useState('idle');
   const [copiedInputIdx, setCopiedInputIdx] = useState(null);
+  const [isCodingMaximized, setIsCodingMaximized] = useState(false);
+  const [loadedCustomInput, setLoadedCustomInput] = useState(null);
   const pendingAnswersRef = useRef(new Map());
   const answerSaveQueueRef = useRef(Promise.resolve());
 
@@ -226,7 +230,8 @@ const LiveExam = () => {
     try {
       setLoading(true);
       const res = await API.get(`/exams/${examId}`);
-      setExam(res.data.exam);
+      const examData = res.data.exam;
+      setExam(examData);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to load exam information');
       navigate('/student/exams');
@@ -426,6 +431,11 @@ const LiveExam = () => {
     setCopiedInputIdx(idx);
     toast.info('Example input copied to clipboard');
     setTimeout(() => setCopiedInputIdx(null), 2000);
+  };
+
+  const handleLoadExampleInput = (text) => {
+    setLoadedCustomInput({ text: text ?? '', nonce: Date.now() });
+    toast.info('Example input loaded into IDE Custom Input');
   };
 
   const handleFinalSubmit = async () => {
@@ -748,7 +758,7 @@ const LiveExam = () => {
                     return (
                       <button
                         type="button"
-                        key={oIdx}
+                        key={opt._id || opt.optionText || oIdx}
                         onClick={() => handleSelectOption(opt.optionText)}
                         disabled={isSubmittingExam}
                         role={currentQ.questionType === 'multiple' ? 'checkbox' : 'radio'}
@@ -801,10 +811,47 @@ const LiveExam = () => {
           {/* ============================================================ */}
           {/* TAB 2: CODING ARENA VIEW */}
           {/* ============================================================ */}
-          {activeTab === 'coding' && currentProblem && (
+          {activeTab === 'coding' && currentProblem && (() => {
+            const codeEditorElement = (
+              <CodeEditor
+                problem={currentProblem}
+                examId={examId}
+                draftScope={attempt?._id}
+                isMaximized={isCodingMaximized}
+                onToggleMaximize={() => setIsCodingMaximized((prev) => !prev)}
+                loadedCustomInput={loadedCustomInput}
+                onBusyChange={handleCodingBusy}
+                onSubmissionSuccess={(submission) =>
+                  setAttempt((prev) => ({
+                    ...prev,
+                    codingSubmissions: [
+                      ...(prev?.codingSubmissions || []).filter((item) => String(item.problemId) !== String(currentProblem._id)),
+                      { problemId: currentProblem._id, submissionId: submission._id, status: submission.status, score: submission.score },
+                    ],
+                  }))
+                }
+              />
+            );
+
+            return (
             <section className="exam-code-arena d-flex flex-column flex-grow-1 overflow-hidden h-100" aria-label="Coding problem workspace">
-              <div className="row g-3 flex-grow-1 overflow-hidden h-100 exam-coding-columns">
-                <div className="col-12 col-lg-6 d-flex flex-column h-100 overflow-auto custom-ide-scrollbar exam-problem-panel">
+              {isCodingMaximized ? (
+                <div className="h-100 d-flex flex-column exam-editor-panel flex-grow-1">{codeEditorElement}</div>
+              ) : (
+              <ResizableSplitPane
+                direction="horizontal"
+                defaultRatio={46}
+                minPrimaryPx={280}
+                minSecondaryPx={340}
+                gutterSize={12}
+                stackBelow={992}
+                storageKey="examiq:split:live-exam-coding"
+                separatorLabel="Resize problem description and code editor"
+                className="exam-coding-columns"
+                primaryClassName="h-100 overflow-auto custom-ide-scrollbar exam-problem-panel"
+                secondaryClassName="h-100 exam-editor-panel"
+                primary={
+                  <>
                   {/* Problem Metadata Header */}
                   <header className="exam-problem-summary p-3 border rounded-3 mb-3">
                     <div className="d-flex align-items-center justify-content-between mb-2">
@@ -871,15 +918,24 @@ const LiveExam = () => {
 
                       {currentProblem.examples.map((ex, exIdx) => (
                         <article key={exIdx} className="exam-example-card p-3 border rounded-3 mb-2">
-                          <div className="d-flex justify-content-between align-items-center mb-1">
+                          <div className="d-flex justify-content-between align-items-center mb-1 gap-2">
                             <span className="fw-semibold small">Example {exIdx + 1}</span>
-                            <button
-                              type="button"
-                              className="btn btn-link btn-sm text-muted p-0 text-decoration-none d-flex align-items-center gap-1 small"
-                              onClick={() => handleCopyInput(ex.input, exIdx)}
-                            >
-                              <Copy size={12} /> {copiedInputIdx === exIdx ? 'Copied!' : 'Copy Input'}
-                            </button>
+                            <div className="d-flex align-items-center gap-3">
+                              <button
+                                type="button"
+                                className="btn btn-link btn-sm text-info p-0 text-decoration-none d-flex align-items-center gap-1 small"
+                                onClick={() => handleLoadExampleInput(ex.input)}
+                              >
+                                <Terminal size={12} /> Use in Console
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-link btn-sm text-muted p-0 text-decoration-none d-flex align-items-center gap-1 small"
+                                onClick={() => handleCopyInput(ex.input, exIdx)}
+                              >
+                                <Copy size={12} /> {copiedInputIdx === exIdx ? 'Copied!' : 'Copy Input'}
+                              </button>
+                            </div>
                           </div>
 
                           <div className="mb-2">
@@ -905,14 +961,14 @@ const LiveExam = () => {
                       ))}
                     </section>
                   )}
-                </div>
-
-                <div className="col-12 col-lg-6 h-100 d-flex flex-column exam-editor-panel">
-                  <CodeEditor problem={currentProblem} examId={examId} draftScope={attempt?._id} onBusyChange={handleCodingBusy} onSubmissionSuccess={submission => setAttempt(prev => ({ ...prev, codingSubmissions: [...(prev?.codingSubmissions || []).filter(item => String(item.problemId) !== String(currentProblem._id)), { problemId: currentProblem._id, submissionId: submission._id, status: submission.status, score: submission.score }] }))} />
-                </div>
-              </div>
+                  </>
+                }
+                secondary={codeEditorElement}
+              />
+              )}
             </section>
-          )}
+            );
+          })()}
 
           {/* Empty Fallback state */}
           {!hasQuestions && !hasCoding && (

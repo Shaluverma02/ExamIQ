@@ -47,11 +47,6 @@ const CollegeAdminDashboard = () => {
       title={activeCollege?.name || 'Your college workspace'}
       description="Manage faculty, students, batches, assessments, and results inside your assigned institution."
     />
-    <section className="management-intro">
-      <span className="section-label">College operations</span>
-      <h2 className="mt-2 mb-0">Your institution, connected.</h2>
-      <p>Start with your people and batches, then review how your students are performing.</p>
-    </section>
     <div className="row g-3">
       {items.map(({ title, description, href, icon: Icon, accent }) => (
         <div className="col-12 col-md-6" key={href}>

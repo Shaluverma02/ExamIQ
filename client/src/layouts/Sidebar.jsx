@@ -117,7 +117,7 @@ const recruiterSections = [
 ];
 
 const Sidebar = ({ isOpen = false, onClose }) => {
-  const { role, user, activeCollege } = useContext(AuthContext);
+  const { role, user } = useContext(AuthContext);
   const drawerRef = useRef(null);
 
   useEffect(() => {
@@ -171,20 +171,6 @@ const Sidebar = ({ isOpen = false, onClose }) => {
         <Link to={`/${roleRoutePrefix}/dashboard`} onClick={onClose} className="text-decoration-none" aria-label="ExamiQ dashboard"><Brand /></Link>
         {isOpen && <button type="button" className="theme-toggle" onClick={onClose} aria-label="Close navigation"><X size={19} /></button>}
       </div>
-      <div className="sidebar-workspace d-flex align-items-center justify-content-between gap-2">
-        <div className="min-width-0 w-100">
-          <div className="d-flex align-items-center gap-2">
-            <span className="icon-box flex-shrink-0" style={{ width: 38, height: 38 }}>
-              <Building2 size={18} />
-            </span>
-            <div className="min-width-0">
-              <div className="sidebar-label">{roleDisplay} Workspace</div>
-              <div className="fw-bold text-truncate">{activeCollege?.name || 'ExamIQ Workspace'}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <nav className="sidebar-nav flex-grow-1 overflow-y-auto" aria-label="Main navigation">
         {sections.map((section) => (
           <div key={section.title} className="sidebar-section">

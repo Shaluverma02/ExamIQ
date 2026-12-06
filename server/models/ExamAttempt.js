@@ -12,7 +12,7 @@ const answerSchema = new mongoose.Schema({
 const antiCheatEventSchema = new mongoose.Schema({
     eventType: {
       type: String,
-      enum: ['tab_switch', 'fullscreen_exit', 'copy_paste', 'focus_lost', 'faculty_terminate'],
+    enum: ['tab_switch', 'fullscreen_exit', 'copy_paste', 'focus_lost', 'faculty_terminate'],
     required: true,
   },
   timestamp: { type: Date, default: Date.now },
@@ -26,6 +26,7 @@ const examAttemptSchema = new mongoose.Schema(
     examId: { type: mongoose.Schema.Types.ObjectId, ref: 'Exam', required: true },
     collegeId: { type: mongoose.Schema.Types.ObjectId, ref: 'College', default: null, index: true },
     attemptNumber: { type: Number, default: 1 },
+    shuffleSeed: { type: String, default: '' },
     startedAt: { type: Date, default: Date.now },
     duration: { type: Number, min: 1 }, // duration in minutes, captured when the attempt starts
     submittedAt: { type: Date },

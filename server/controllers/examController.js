@@ -11,6 +11,32 @@ const createNotifications = require('../utils/createNotifications');
 const crypto = require('crypto');
 const { getResultRelease } = require('../utils/resultRelease');
 
+const hashSeed = (input) => {
+  let h = 2166136261;
+  const str = String(input);
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+  }
+  return h >>> 0;
+};
+
+const shuffleWithSeed = (items = [], seedStr = '') => {
+  const list = [...items];
+  if (list.length <= 1) return list;
+  let state = hashSeed(seedStr) || 1;
+  for (let i = list.length - 1; i > 0; i--) {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    const j = (state >>> 0) % (i + 1);
+    const temp = list[i];
+    list[i] = list[j];
+    list[j] = temp;
+  }
+  return list;
+};
+
 const areExamValuesEqual = (field, incoming, current) => {
   if (field === 'startDate' || field === 'endDate') {
     return new Date(incoming).getTime() === new Date(current).getTime();
@@ -411,6 +437,7 @@ exports.startExamAttempt = async (req, res, next) => {
         examId: exam._id,
         collegeId: req.collegeId || exam.collegeId || undefined,
         attemptNumber: attemptCount + 1,
+        shuffleSeed: crypto.randomBytes(16).toString('hex'),
         startedAt: new Date(),
         duration: configuredDuration,
         remainingTime: totalSeconds,
@@ -447,15 +474,22 @@ exports.startExamAttempt = async (req, res, next) => {
     }
 
     // Prepare questions for student view (do not expose correct answers or explanations)
-    const sanitizedQuestions = (exam.questions || []).map((q) => {
-      const obj = q.toObject();
-      obj.options = (obj.options || []).map((opt) => ({
+    // Shuffle question numbering, MCQ option order, and coding problem order deterministically per attempt.
+    const attemptSeed = attempt.shuffleSeed || String(attempt._id || attempt.startedAt?.getTime?.() || exam._id);
+    const preparedQuestions = (exam.questions || []).map((q) => {
+      const obj = typeof q.toObject === 'function' ? q.toObject() : { ...q };
+      const sanitizedOpts = (obj.options || []).map((opt) => ({
         _id: opt._id,
         optionText: opt.optionText,
       }));
+      obj.options = obj.questionType === 'boolean'
+        ? sanitizedOpts
+        : shuffleWithSeed(sanitizedOpts, `${attemptSeed}:options:${obj._id}`);
       delete obj.explanation;
       return obj;
     });
+    const shuffledQuestions = shuffleWithSeed(preparedQuestions, `${attemptSeed}:questions`);
+    const shuffledCodingProblems = shuffleWithSeed(exam.codingProblems || [], `${attemptSeed}:coding`);
 
     res.status(200).json({
       success: true,
@@ -470,8 +504,8 @@ exports.startExamAttempt = async (req, res, next) => {
         allowRetake: exam.allowRetake,
         maxAttempts: exam.maxAttempts,
         sectionAssignments: exam.sectionAssignments || [],
-        questions: sanitizedQuestions,
-        codingProblems: exam.codingProblems,
+        questions: shuffledQuestions,
+        codingProblems: shuffledCodingProblems,
       },
     });
   } catch (err) {

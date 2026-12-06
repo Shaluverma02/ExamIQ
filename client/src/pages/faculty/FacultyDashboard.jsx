@@ -2,7 +2,7 @@ import '../../styles/faculty.css';
 ﻿import React, { useEffect, useState } from 'react';
 import API from '../../services/api';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowRight, BarChart3, BookOpen, CheckSquare, Code2, Eye, FileQuestion, Layers, Mail, PlusCircle, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, CheckSquare, Code2, Eye, FileQuestion, Layers, Mail, PlusCircle, Users } from 'lucide-react';
 import SendEmailModal from '../../components/SendEmailModal';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
@@ -57,8 +57,6 @@ const FacultyDashboard = () => {
     );
   }
 
-  const draftExams = exams.filter((exam) => exam.status !== 'published');
-
   const tools = [
     { to: '/faculty/questions', icon: FileQuestion, title: 'Question Bank', description: 'Manage MCQ questions.', accent: 'var(--app-primary)' },
     { to: '/faculty/coding', icon: Code2, title: 'Coding Problems', description: 'Create code assessments.', accent: 'var(--app-primary)' },
@@ -88,43 +86,6 @@ const FacultyDashboard = () => {
           </>
         )}
       />
-
-      {(
-        <section
-          aria-labelledby="drafts-heading"
-          className="faculty-dashboard-hero p-4 text-white position-relative overflow-hidden"
-          style={{ background: `linear-gradient(135deg, #123C3D 0%, ${FACULTY_ACCENT} 60%, #3F9C8F 100%)` }}
-        >
-          <div
-            aria-hidden="true"
-            style={{ position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', top: -80, right: -60 }}
-          />
-          <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
-            <div className="d-flex align-items-start gap-3">
-              <span
-                className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                style={{ width: 44, height: 44, background: 'rgba(255,255,255,0.15)' }}
-              >
-                <AlertCircle size={22} />
-              </span>
-              <div>
-                <div className="small" style={{ color: 'rgba(255,255,255,0.7)' }} id="drafts-heading">
-                  Assessment overview
-                </div>
-                <h2 className="h5 fw-bold mb-1 mt-1">
-                  {draftExams.length > 0 ? `${draftExams.length} assessments ready for your next step` : 'Make room for better learning'}
-                </h2>
-                <p className="small mb-0" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                  Build thoughtful assessments, bring your batches together, and follow their progress.
-                </p>
-              </div>
-            </div>
-            <Link to="/faculty/exams" className="btn btn-light fw-semibold flex-shrink-0 align-self-start align-self-md-center">
-              Manage assessments <ArrowRight size={15} />
-            </Link>
-          </div>
-        </section>
-      )}
 
       <div className="row g-3">
         <div className="col-12 col-sm-6 col-xxl-3">

@@ -12,6 +12,7 @@ const {
   getQuestionById,
   updateQuestion,
   deleteQuestion,
+  bulkDeleteQuestions,
   importQuestionsJson,
 } = require('../controllers/questionController');
 const { protect, authorize } = require('../middleware/auth');
@@ -24,6 +25,12 @@ router.post(
   authorize('faculty', 'admin'),
   upload.single('file'),
   importQuestionsJson
+);
+
+router.post(
+  '/bulk-delete',
+  authorize('faculty', 'admin', 'college_admin'),
+  bulkDeleteQuestions
 );
 
 router.route('/')

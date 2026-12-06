@@ -48,6 +48,9 @@
 .student-certificate-topline { display: flex; justify-content: space-between; gap: 1.25rem; margin-bottom: 2rem; }
 .student-certificate-actions { border-top: 1px solid var(--app-border); padding-top: 1rem; margin-top: 1rem; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; }
 .student-dashboard .dashboard-welcome { border: 0; background: transparent; padding: .5rem 0; }
+.student-dashboard-welcome { padding: .15rem 0 .35rem; }
+.student-dashboard-welcome h1 { margin: 0 0 .35rem; font-size: clamp(1.45rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -.035em; color: var(--app-text); }
+.student-dashboard-welcome p { margin: 0; color: var(--app-muted); font-size: .88rem; }
 .student-dashboard .student-next-up { background: #14213d; border-radius: 1.25rem; padding: 1.5rem; color: #fff; }
 .student-dashboard .student-next-up h2 { color: #fff; }
 .student-dashboard .dashboard-practice-card { border-top: 3px solid var(--app-border); }
@@ -229,8 +232,8 @@
 }
 .practice-ide-playground .practice-problem-scroll > * { flex-shrink: 0; }
 .practice-ide-playground .practice-problem-scroll pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.practice-ide-playground .practice-editor-canvas { flex: 1 1 0; min-height: 260px; overflow: hidden; }
-.practice-ide-playground .practice-editor-console { flex: 0 1 auto; min-height: 0; max-height: 42%; overflow: auto; scrollbar-width: thin; }
+.practice-ide-playground .practice-editor-canvas { flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden; }
+.practice-ide-playground .practice-editor-console { flex: 1 1 0; min-height: 0; max-height: none; height: 100%; overflow: auto; scrollbar-width: thin; }
 @media (max-width: 991.98px) {
   .practice-ide-playground { --practice-panel-height: clamp(560px, 75dvh, 720px); }
 }
@@ -272,8 +275,8 @@
 }
 
 .student-live-exam .coding-editor-toolbar, .student-live-exam .coding-editor-filebar { flex-shrink: 0; }
-.student-live-exam .coding-editor-canvas { min-height: 180px !important; }
-.student-live-exam .coding-editor-console { flex: 0 1 38% !important; max-height: 38% !important; min-height: 0; }
+.student-live-exam .coding-editor-canvas { min-height: 0 !important; height: 100%; }
+.student-live-exam .coding-editor-console { flex: 1 1 0% !important; max-height: none !important; min-height: 0; height: 100%; }
 
 /* Exam preparation wizard */
 .exam-setup-screen { min-height:100dvh; padding:32px 20px; background:var(--app-bg); color:var(--app-text); }
@@ -301,8 +304,6 @@
 .exam-overview-table thead th { color:var(--app-muted); font-size:.74rem; font-weight:650; text-transform:uppercase; letter-spacing:.04em; }
 .exam-overview-table td,.exam-overview-table th { padding:12px 10px; }
 .exam-overview-table .exam-overview-total th,.exam-overview-table .exam-overview-total td { font-weight:700; border-top-width:2px; }
-.exam-overview-question-table { min-width:600px; }
-.exam-overview-question-text { min-width:260px; max-width:520px; white-space:normal; overflow-wrap:anywhere; }
 .exam-overview-negative-note { color:var(--app-warning); font-size:.8rem; margin-top:12px; }
 .exam-overview-sidebar { position:sticky; top:20px; }
 .exam-overview-start-card { padding:24px; }
@@ -392,11 +393,12 @@
 .student-live-exam .exam-workspace-layout { flex:1 1 0; height:auto; min-height:0; }
 .student-live-exam .exam-workspace-layout > .card { height:auto !important; }
 .student-live-exam .exam-code-arena { flex:1 1 0; height:auto !important; min-height:0; }
-.student-live-exam .exam-coding-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; flex:1 1 0; height:auto !important; margin:0; min-height:0; }
-.student-live-exam .exam-coding-columns > div { width:auto; margin:0; min-width:0; min-height:0; }
+.student-live-exam .exam-coding-columns { display:flex; gap:0; flex:1 1 0; height:auto !important; margin:0; min-height:0; }
+.student-live-exam .exam-coding-columns > .resizable-split-pane { width:auto; margin:0; min-width:0; min-height:0; }
 .student-live-exam .exam-problem-panel { padding:14px; }
 .student-live-exam .exam-editor-panel { padding:0; }
-.student-live-exam .coding-editor-console { flex:0 1 auto !important; max-height:38% !important; min-height:0; }
+.student-live-exam .coding-editor-console { flex:1 1 0% !important; max-height:none !important; min-height:0; height:100%; }
+.student-live-exam .coding-editor-console.is-collapsed { flex:0 0 auto !important; height:auto !important; border-top:1px solid var(--app-border); }
 .student-live-exam .coding-editor-console-header { gap:8px; }
 .student-live-exam .coding-editor-console-header > div:first-child { flex-wrap:wrap; }
 .student-live-exam .coding-editor-console-header .btn { padding:6px 10px !important; min-height:32px; }
@@ -413,7 +415,7 @@
 .exam-proctor-monitor-content { position:absolute; top:calc(100% + 10px); right:0; width:240px; padding:8px; background:var(--app-surface); border:1px solid var(--app-border); border-radius:14px; box-shadow:var(--app-elevated-shadow); z-index:1100; }
 .student-live-exam .exam-proctor-monitor .webcam-proctor-box { position:static !important; width:100% !important; margin:0 !important; box-shadow:none !important; }
 .student-live-exam .exam-proctor-monitor .audio-proctor-monitor { position:static !important; margin:8px 0 0 !important; width:100%; padding:8px !important; box-shadow:none !important; backdrop-filter:none !important; }
-@media(max-width:991.98px) { .student-live-exam { height:auto; min-height:100dvh !important; overflow:visible; } .student-live-exam .exam-workspace-layout { flex:1 1 auto; overflow:visible !important; } .student-live-exam .exam-coding-columns { grid-template-columns:1fr; overflow:visible !important; } .student-live-exam .exam-problem-panel { margin-bottom:0; } .exam-mcq-content { flex:1 1 auto; overflow:visible !important; } }
+@media(max-width:991.98px) { .student-live-exam { height:auto; min-height:100dvh !important; overflow:visible; } .student-live-exam .exam-workspace-layout { flex:1 1 auto; overflow:visible !important; } .student-live-exam .exam-coding-columns { overflow:visible !important; } .student-live-exam .exam-problem-panel { margin-bottom:0; } .exam-mcq-content { flex:1 1 auto; overflow:visible !important; } }
 @media(max-width:575.98px) { .exam-bottom-navigation { gap:10px; } .exam-bottom-navigation > div { width:100%; gap:8px !important; } .exam-bottom-navigation .btn { flex:1 1 auto; font-size:.75rem; padding:9px; } .exam-bottom-navigation > .btn { width:100%; } .exam-proctor-monitor-content { right:auto; left:0; } }
 
 /* Student learning studio: expressive surfaces with accessible controls. */

@@ -122,6 +122,20 @@ export const questionAPI = {
   importJson: (formData) => API.post('/questions/import-json', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),
+  bulkDelete: (ids) => API.post('/questions/bulk-delete', { ids }),
+};
+
+export const codingAPI = {
+  getAll: async () => {
+    const first = await API.get('/coding', { params: { page: 1, limit: 100 } });
+    const problems = [...(first.data.problems || [])];
+    for (let page = 2; page <= (first.data.pages || 1); page++) {
+      const response = await API.get('/coding', { params: { page, limit: 100 } });
+      problems.push(...(response.data.problems || []));
+    }
+    return { ...first, data: { ...first.data, problems } };
+  },
+  bulkDelete: (ids) => API.post('/coding/bulk-delete', { ids }),
 };
 
 export const resultAPI = {

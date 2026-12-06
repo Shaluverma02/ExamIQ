@@ -126,7 +126,8 @@ exports.deleteQuestion = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Question not found' });
     }
 
-    if (req.user.role !== 'admin' && question.createdBy.toString() !== req.user._id.toString()) {
+    const isAdminUser = ['admin', 'college_admin'].includes(req.user.role) || ['admin', 'college_admin'].includes(req.membershipRole);
+    if (!isAdminUser && question.createdBy.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: 'Not authorized to delete this question' });
     }
 
@@ -137,7 +138,60 @@ exports.deleteQuestion = async (req, res, next) => {
   }
 };
 
+// @desc    Bulk delete questions
+// @route   POST /api/questions/bulk-delete
+// @access  Private (Faculty, Admin)
+exports.bulkDeleteQuestions = async (req, res, next) => {
+  try {
+    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const validIds = [...new Set(rawIds.map((id) => String(id).trim()).filter((id) => /^[a-fA-F0-9]{24}$/.test(id)))];
+
+    if (validIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'Provide at least one valid question ID to delete' });
+    }
+
+    const isAdminUser = ['admin', 'college_admin'].includes(req.user.role) || ['admin', 'college_admin'].includes(req.membershipRole);
+    const filter = {
+      _id: { $in: validIds },
+      ...(req.collegeId ? { collegeId: req.collegeId } : {}),
+    };
+    if (!isAdminUser) {
+      filter.createdBy = req.user._id;
+    }
+
+    const result = await Question.deleteMany(filter);
+    const deletedCount = result?.deletedCount || 0;
+    if (deletedCount === 0 && typeof Question.exists === 'function') {
+      const existsInCollege = await Question.exists({
+        _id: { $in: validIds },
+        ...(req.collegeId ? { collegeId: req.collegeId } : {}),
+      });
+      if (existsInCollege) {
+        return res.status(403).json({
+          success: false,
+          message: 'You can only delete questions created by you (or sign in as an admin).',
+        });
+      }
+      return res.status(404).json({ success: false, message: 'No matching questions found' });
+    }
+
+    res.status(200).json({
+      success: true,
+      deletedCount,
+      message: `${deletedCount} question${deletedCount === 1 ? '' : 's'} deleted successfully`,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // Helper to validate & normalize a single question item from JSON
+const parseTags = (rawTags) => {
+  if (Array.isArray(rawTags)) return rawTags.map((tag) => String(tag).trim()).filter(Boolean);
+  if (typeof rawTags === 'string') return rawTags.split(',').map((tag) => tag.trim()).filter(Boolean);
+  return [];
+};
+
 const normalizeCodingTestCases = (testCases) => {
   if (testCases === undefined) return { testCases: [], errors: [] };
   if (!Array.isArray(testCases)) {
@@ -200,6 +254,7 @@ const validateAndNormalizeQuestion = (item) => {
         difficulty: ['easy', 'medium', 'hard'].includes(String(item.difficulty || '').toLowerCase()) ? String(item.difficulty).toLowerCase() : 'easy',
         category: String(item.category || 'Data Structures').trim(),
         topic: String(item.topic || 'General').trim(),
+        tags: parseTags(item.tags),
         marks: Number(item.marks || 10),
         timeLimit: Number(item.timeLimit || 2),
         memoryLimit: Number(item.memoryLimit || 128),
@@ -324,7 +379,7 @@ const validateAndNormalizeQuestion = (item) => {
       topic: (item.topic || 'General').trim(),
       difficulty,
       explanation: (item.explanation || '').trim(),
-      tags: Array.isArray(item.tags) ? item.tags : [],
+      tags: parseTags(item.tags),
     },
   };
 };
@@ -385,12 +440,23 @@ exports.importQuestionsJson = async (req, res, next) => {
 
     const skipDuplicates = req.body.skipDuplicates === true || req.body.skipDuplicates === 'true';
     const validateOnly = req.body.validateOnly === true || req.body.validateOnly === 'true';
+    const testName = String(req.body.testName || req.body.examTitle || '').trim();
 
     // Fetch existing questions for duplicate checking
     const existingQuestions = await Question.find({ createdBy: req.user._id, ...(req.collegeId ? { collegeId: req.collegeId } : {}) }).select('questionText category topic section tags');
     const existingMap = new Set(
       existingQuestions.map((q) => `${q.questionText.trim().toLowerCase()}|${(q.category || '').trim().toLowerCase()}|${q.section || inferQuestionSection(q)}`)
     );
+    const existingCodingMap = new Set();
+    if (typeof CodingProblem.find === 'function') {
+      const existingProblems = await CodingProblem.find({
+        createdBy: req.user._id,
+        ...(req.collegeId ? { collegeId: req.collegeId } : {}),
+      }).select('title category');
+      existingProblems.forEach((p) => {
+        existingCodingMap.add(`${(p.title || '').trim().toLowerCase()}|${(p.category || '').trim().toLowerCase()}|coding`);
+      });
+    }
 
     const validationResults = [];
     const validQuestionsToSave = [];
@@ -401,11 +467,20 @@ exports.importQuestionsJson = async (req, res, next) => {
     let invalidCount = 0;
 
     rawItems.forEach((item, index) => {
-      const result = validateAndNormalizeQuestion({ ...item, section: item.section || req.body.section || '' });
+      const mergedTags = parseTags(item.tags);
+      if (testName && !mergedTags.includes(testName)) {
+        mergedTags.push(testName);
+      }
+      const normalizedItem = {
+        ...item,
+        section: item.section || req.body.section || '',
+        ...(testName ? { category: testName, tags: mergedTags } : {}),
+      };
+      const result = validateAndNormalizeQuestion(normalizedItem);
       const qText = result.isCoding ? result.data.title : (result.data ? result.data.questionText : (result.questionText || ''));
-      const qCat = result.data ? result.data.category : (item.category || 'General');
+      const qCat = result.data ? result.data.category : (normalizedItem.category || 'General');
       const questionKey = `${qText.trim().toLowerCase()}|${qCat.trim().toLowerCase()}|${result.data?.section || (result.isCoding ? 'coding' : '')}`;
-      const isDuplicate = existingMap.has(questionKey);
+      const isDuplicate = result.isCoding ? existingCodingMap.has(questionKey) : existingMap.has(questionKey);
 
       if (isDuplicate) {
         duplicateCount++;
@@ -459,7 +534,7 @@ exports.importQuestionsJson = async (req, res, next) => {
     });
 
     let insertedQuestions = [];
-    let insertedCodingCount = 0;
+    const insertedCodingProblems = [];
 
     if (!validateOnly) {
       if (validQuestionsToSave.length > 0) {
@@ -487,12 +562,12 @@ exports.importQuestionsJson = async (req, res, next) => {
             }));
             await TestCase.insertMany(tcDocs);
           }
-          insertedCodingCount++;
+          insertedCodingProblems.push(createdProblem);
         }
       }
     }
 
-    const totalImported = validateOnly ? (validQuestionsToSave.length + validCodingToSave.length) : (insertedQuestions.length + insertedCodingCount);
+    const totalImported = validateOnly ? (validQuestionsToSave.length + validCodingToSave.length) : (insertedQuestions.length + insertedCodingProblems.length);
 
     res.status(200).json({
       success: true,
@@ -504,6 +579,11 @@ exports.importQuestionsJson = async (req, res, next) => {
       duplicates: duplicateCount,
       errors,
       preview: validationResults,
+      importedQuestions: validateOnly ? [] : insertedQuestions,
+      importedCodingProblems: validateOnly ? [] : insertedCodingProblems,
+      importedQuestionIds: validateOnly ? [] : insertedQuestions.map((q) => q._id),
+      importedCodingIds: validateOnly ? [] : insertedCodingProblems.map((p) => p._id),
+      ...(testName ? { testName } : {}),
     });
   } catch (err) {
     next(err);

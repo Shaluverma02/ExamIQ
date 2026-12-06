@@ -22,6 +22,7 @@ import {
   Search,
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
+import ResizableSplitPane from '../../components/common/ResizableSplitPane';
 
 const LANGUAGES = [
   {
@@ -733,14 +734,10 @@ const PracticePlayground = () => {
       </div>
 
       {/* =====================================================
-          MAIN SPLIT WORKSPACE GRID (50 / 50 EQUAL SPLIT)
+          MAIN RESIZABLE SPLIT WORKSPACE
       ====================================================== */}
-      <div className="row g-3">
-        {/* ===================================================
-            LEFT SIDE (PROBLEM WORKSPACE & TABS)
-        ==================================================== */}
-        {!isEditorFullscreen && (
-          <div className="col-12 col-lg-6 d-flex flex-column">
+      {(() => {
+        const problemPanel = (
             <div className="card practice-problem-panel border rounded-3 shadow-sm overflow-hidden d-flex flex-column">
               {/* Left Panel Tabs Header */}
               <div className="d-flex flex-shrink-0 flex-wrap bg-body-tertiary border-bottom border px-2 pt-2 gap-1">
@@ -928,13 +925,9 @@ const PracticePlayground = () => {
                 </div>
               )}
             </div>
-          </div>
-        )}
+        );
 
-        {/* ===================================================
-            RIGHT SIDE (MONACO CODE EDITOR & CONSOLE)
-        ==================================================== */}
-        <div className={isEditorFullscreen ? 'col-12 d-flex flex-column' : 'col-12 col-lg-6 d-flex flex-column'}>
+        const editorPanel = (
           <div className="card practice-editor-panel overflow-hidden border rounded-3 shadow-sm d-flex flex-column">
             {/* Editor Top Toolbar */}
             <div className="d-flex flex-shrink-0 justify-content-between align-items-center px-3 py-2 bg-body-tertiary border-bottom border">
@@ -947,8 +940,21 @@ const PracticePlayground = () => {
               <span className="text-muted extra-small font-monospace">Monaco Editor v0.45</span>
             </div>
 
-            {/* Monaco Canvas */}
-            <div className="practice-editor-canvas">
+            {/* Resizable Monaco Canvas & Console Frames */}
+            <ResizableSplitPane
+              direction="vertical"
+              defaultRatio={62}
+              minPrimaryPx={180}
+              minSecondaryPx={140}
+              minRatio={25}
+              maxRatio={85}
+              gutterSize={10}
+              stackBelow={0}
+              storageKey="examiq:split:practice-editor-console"
+              separatorLabel="Resize code editor and execution console"
+              className="flex-grow-1"
+              primary={
+            <div className="practice-editor-canvas h-100">
               <Editor
                 height="100%"
                 language={currentLanguage?.monacoLang || 'javascript'}
@@ -970,11 +976,9 @@ const PracticePlayground = () => {
                 }}
               />
             </div>
-
-            {/* =================================================
-                INPUT / EXECUTION CONSOLE
-            ================================================== */}
-            <div className="practice-editor-console border-top border bg-body-tertiary p-3">
+              }
+              secondary={
+            <div className="practice-editor-console bg-body-tertiary p-3 h-100">
               <div className="row g-3">
                 {/* Input Column */}
                 <div className="col-12 col-md-6 border-end border">
@@ -1105,9 +1109,29 @@ const PracticePlayground = () => {
                 </div>
               )}
             </div>
+              }
+            />
           </div>
-        </div>
-      </div>
+        );
+
+        return isEditorFullscreen ? (
+          editorPanel
+        ) : (
+          <ResizableSplitPane
+            direction="horizontal"
+            defaultRatio={48}
+            minPrimaryPx={280}
+            minSecondaryPx={360}
+            gutterSize={12}
+            stackBelow={992}
+            storageKey="examiq:split:practice-ide"
+            separatorLabel="Resize problem description and code editor"
+            className="practice-split-columns"
+            primary={problemPanel}
+            secondary={editorPanel}
+          />
+        );
+      })()}
     </div>
   );
 };

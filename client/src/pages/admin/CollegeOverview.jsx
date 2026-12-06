@@ -1,7 +1,6 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, Building2, GraduationCap, Layers, Users, BarChart3 } from 'lucide-react';
-import { AuthContext } from '../../context/AuthContext';
 import useCollegeOverview from '../../hooks/useCollegeOverview';
 import { CollegeMetric, CollegePanel, CollegeError, CollegeLoading } from '../../components/college/CollegeUI';
 
@@ -15,14 +14,9 @@ const actions = [
 ];
 
 export default function CollegeOverview() {
-  const { user, activeCollege } = useContext(AuthContext);
   const { analytics, groups, users, loading, error, reload } = useCollegeOverview();
   const a = analytics || {};
   return <div className="workspace-page ca-overview">
-    <section className="ca-hero">
-      <div className="ca-hero-copy"><span className="ca-eyebrow"><span className="ca-live-dot" /> COLLEGE ADMINISTRATION</span><h1>Your college.<br /><span>Moving forward.</span></h1><p>Welcome back, {user?.name?.split(' ')[0] || 'Administrator'}. Bring your people, academics and assessments together.</p><Link className="ca-hero-button" to="/college-admin/users">Manage your people <ArrowUpRight size={18} /></Link></div>
-      <div className="ca-institution"><span className="ca-institution-icon"><Building2 size={36} strokeWidth={1.2} /></span><span className="ca-eyebrow">YOUR INSTITUTION</span><h2>{activeCollege?.name || 'College workspace'}</h2><div className="ca-institution-foot"><span>{activeCollege?.code || 'College Admin'}</span><span><span className="ca-live-dot" /> Connected workspace</span></div></div>
-    </section>
     {error && <CollegeError message={error} retry={reload} />}
     <div className="ca-metric-grid" aria-busy={loading}>
       <CollegeMetric icon={GraduationCap} label="Students" value={loading ? null : a.totalStudents} note="College members" />

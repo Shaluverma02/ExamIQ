@@ -6,12 +6,17 @@ const mongoose = require('mongoose');
 const TestCase = require('../models/TestCase');
 
 const loadController = () => {
+  const savedQuestions = [];
   const savedProblems = [];
   const savedTestCases = [];
   const mocks = {
     '../models/Question': {
       find: () => ({ select: async () => [] }),
-      insertMany: async (items) => items,
+      insertMany: async (items) => {
+        const docs = items.map((item, index) => ({ _id: `question-${savedQuestions.length + index + 1}`, ...item }));
+        savedQuestions.push(...docs);
+        return docs;
+      },
     },
     '../models/CodingProblem': {
       create: async (data) => {
@@ -43,7 +48,7 @@ const loadController = () => {
     }
   );
 
-  return { controller: module.exports, savedProblems, savedTestCases };
+  return { controller: module.exports, savedQuestions, savedProblems, savedTestCases };
 };
 
 const response = () => ({
@@ -146,4 +151,37 @@ test('allows an explicitly empty expected output but still requires the field', 
 
   const missingOutput = new TestCase({ codingProblemId, input: '0\n' });
   await assert.rejects(missingOutput.validate(), /expectedOutput.*required/i);
+});
+
+test('saves both MCQ and coding questions under the test name when testName is provided', async () => {
+  const { controller, savedQuestions, savedProblems } = loadController();
+  const res = await importFile(controller, [
+    {
+      question: 'Which data structure uses LIFO?',
+      type: 'single',
+      section: 'general',
+      options: ['Queue', 'Stack', 'Tree', 'Graph'],
+      correctAnswer: 'Stack',
+      marks: 2,
+    },
+    {
+      type: 'coding',
+      title: 'Reverse Array',
+      description: 'Reverse the elements of an array.',
+      marks: 10,
+      testCases: [{ input: '3\n1 2 3', expectedOutput: '3 2 1', isHidden: false }],
+    },
+  ], { testName: 'DSA Mid-Term Exam' });
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.imported, 2);
+  assert.equal(res.body.testName, 'DSA Mid-Term Exam');
+  assert.equal(savedQuestions.length, 1);
+  assert.equal(savedQuestions[0].category, 'DSA Mid-Term Exam');
+  assert.ok(savedQuestions[0].tags.includes('DSA Mid-Term Exam'));
+  assert.equal(savedProblems.length, 1);
+  assert.equal(savedProblems[0].category, 'DSA Mid-Term Exam');
+  assert.ok(savedProblems[0].tags.includes('DSA Mid-Term Exam'));
+  assert.deepEqual([...res.body.importedQuestionIds], ['question-1']);
+  assert.deepEqual([...res.body.importedCodingIds], ['coding-1']);
 });
