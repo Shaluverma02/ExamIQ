@@ -228,7 +228,7 @@ const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen, showSidebarToggle = 
               {showNotifications && (
                 <div
                   id="notification-options"
-                  className="dropdown-menu show position-absolute end-0 mt-2 shadow-lg p-0 overflow-hidden"
+                  className="notification-menu dropdown-menu show position-absolute end-0 mt-2 shadow-lg p-0 overflow-hidden"
                   style={{ width: 'min(360px, calc(100vw - 24px))' }}
                 >
                   <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">

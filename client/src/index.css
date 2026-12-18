@@ -494,6 +494,15 @@ small, .small { font-size: .875rem; }
   .auth-form-container { margin: 0 auto; padding-top: 3rem; }
 }
 @media (max-width: 575.98px) {
+  .notification-menu {
+    position: fixed !important;
+    top: 78px !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 90px);
+  }
   .landing-container { width: min(100% - 1.5rem, 1180px); }
   .landing-nav { gap: .6rem; }
   .landing-nav-actions { gap: .45rem; }

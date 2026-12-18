@@ -328,6 +328,9 @@
   .auth-refresh.auth-mode-forgot .auth-topbar {
     justify-content: flex-start;
   }
+  .auth-refresh.auth-mode-forgot .auth-topbar .auth-mobile-brand {
+    margin-right: 0;
+  }
   .auth-refresh.auth-mode-forgot .auth-topbar .auth-home-link {
     margin-right: auto;
   }

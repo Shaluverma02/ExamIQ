@@ -266,8 +266,16 @@
 }
 @media (max-width: 575px) {
   .eq-public .landing-container { width: calc(100% - 2rem); }
-  .eq-public .landing-nav { min-height: 70px; gap: .65rem; }
-  .eq-public .landing-nav-actions { gap: .5rem; }
+  .eq-public .landing-header { width: 100%; }
+  .eq-public .landing-nav {
+    width: 100%;
+    max-width: none;
+    min-height: 70px;
+    gap: .65rem;
+    padding-inline: 1rem;
+  }
+  .eq-public .landing-nav > a:first-child { min-width: 0; }
+  .eq-public .landing-nav-actions { gap: .5rem; margin-left: auto; }
   .eq-public .landing-nav-actions > .btn { display: none; }
   .eq-public .landing-nav-actions .theme-toggle, .eq-public-menu { min-width: 34px; width: 34px; height: 36px; min-height: 36px; }
   .eq-public .landing-hero { padding-block: 3rem; gap: 2rem; }
