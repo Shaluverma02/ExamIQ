@@ -183,7 +183,7 @@ const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen, showSidebarToggle = 
         <div className="d-flex align-items-center gap-3 min-width-0">
           <button
             type="button"
-            className={`btn btn-outline-secondary btn-sm${showSidebarToggle ? '' : ' d-lg-none'}`}
+            className={`navbar-sidebar-toggle btn btn-outline-secondary btn-sm${showSidebarToggle ? '' : ' d-lg-none'}`}
             onClick={onToggleMobileSidebar}
             aria-label="Open navigation"
             aria-expanded={mobileSidebarOpen}
@@ -192,8 +192,12 @@ const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen, showSidebarToggle = 
             <Menu size={18} />
           </button>
 
-          <Link to={dashboardPath} className="navbar-brand d-lg-none m-0" aria-label="ExamiQ dashboard">
-            <Brand compact />
+          <Link
+            to={dashboardPath}
+            className={`navbar-brand m-0${user?.role?.toLowerCase() === 'student' ? '' : ' d-lg-none'}`}
+            aria-label="ExamiQ dashboard"
+          >
+            <Brand />
           </Link>
 
           <div className="navbar-breadcrumb min-width-0 d-none d-md-flex align-items-center gap-2">

@@ -1,0 +1,1 @@
+import{j as e,N as s}from"./index-DJkuSKVu.js";const t=()=>e.jsxDEV(s,{to:"/forgot-password",replace:!0},void 0,!1,{fileName:"D:/project/ExamIQ/client/src/pages/auth/ResetPassword.jsx",lineNumber:5,columnNumber:10},void 0);export{t as default};

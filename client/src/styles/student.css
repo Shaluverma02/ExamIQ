@@ -308,6 +308,91 @@
 .exam-overview-sidebar { position:sticky; top:20px; }
 .exam-overview-start-card { padding:24px; }
 .exam-overview-start-card h2 { font-size:1.25rem; margin:14px 0 8px; }
+
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) {
+  --student-navbar-height: 80px;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  min-height: var(--student-navbar-height);
+  z-index: 1045;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot {
+  display: block;
+  top: var(--student-navbar-height);
+  bottom: 0;
+  width: 64px;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .app-sidebar {
+  height: calc(100dvh - var(--student-navbar-height));
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-workspace {
+  margin-left: 64px;
+  padding-top: var(--student-navbar-height);
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-brand-row {
+  display: none;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-section .sidebar-label,
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-nav-link > span,
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-bottom > .min-width-0 {
+  display: none;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-nav {
+  padding-inline: .35rem;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-section + .sidebar-section {
+  margin-top: 1rem;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-nav-link {
+  justify-content: center;
+  gap: 0 !important;
+  padding-inline: .25rem !important;
+}
+.app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) .app-sidebar-slot .sidebar-bottom {
+  justify-content: center;
+  padding-inline: .25rem;
+}
+@media (max-width: 420px) {
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar > .container-fluid {
+    gap: .3rem;
+    padding-inline: .45rem !important;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar > .container-fluid > .d-flex {
+    gap: .3rem !important;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .theme-toggle {
+    width: 30px;
+    min-height: 30px;
+    padding: .3rem;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .navbar-sidebar-toggle {
+    width: 30px;
+    min-height: 30px;
+    padding: .25rem;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .navbar-brand .brand-mark,
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .profile-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .navbar-brand .brand-wordmark {
+    font-size: .85rem;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .app-navbar .navbar-brand .app-brand {
+    gap: .3rem;
+  }
+  .app-shell-auth[data-workspace='student']:not(.app-shell-no-sidebar) .navbar-divider {
+    display: none;
+  }
+}
+@media (max-width: 991.98px) {
+  .app-shell-auth[data-workspace='student'][data-sidebar-compact='true']:not(.app-shell-no-sidebar) {
+    --student-navbar-height: 70px;
+  }
+}
 .exam-overview-start-card p,.exam-overview-start-card li { color:var(--app-muted); font-size:.84rem; line-height:1.6; }
 .exam-overview-start-card ul { padding-left:20px; margin:16px 0; }
 .exam-overview-start-card li+li { margin-top:5px; }

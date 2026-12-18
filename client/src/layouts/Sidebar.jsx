@@ -116,7 +116,11 @@ const recruiterSections = [
   },
 ];
 
-const Sidebar = ({ isOpen = false, onClose, allowDesktop = false }) => {
+const Sidebar = ({
+  isOpen = false,
+  onClose,
+  allowDesktop = false,
+}) => {
   const { role, user } = useContext(AuthContext);
   const drawerRef = useRef(null);
 
@@ -168,10 +172,16 @@ const Sidebar = ({ isOpen = false, onClose, allowDesktop = false }) => {
   const content = (
     <aside className="app-sidebar d-flex flex-column w-100">
       <div className="sidebar-brand-row">
-        <Link to={`/${roleRoutePrefix}/dashboard`} onClick={onClose} className="text-decoration-none" aria-label="ExamiQ dashboard"><Brand /></Link>
+        {(currentRole !== 'student' || isOpen) && (
+          <Link to={`/${roleRoutePrefix}/dashboard`} onClick={onClose} className="text-decoration-none" aria-label="ExamiQ dashboard"><Brand /></Link>
+        )}
         {isOpen && <button type="button" className="theme-toggle" onClick={onClose} aria-label="Close navigation"><X size={19} /></button>}
       </div>
-      <nav className="sidebar-nav flex-grow-1 overflow-y-auto" aria-label="Main navigation">
+      <nav
+        id={currentRole === 'student' ? (isOpen ? 'mobile-student-navigation' : 'student-sidebar-navigation') : undefined}
+        className="sidebar-nav flex-grow-1 overflow-y-auto"
+        aria-label="Main navigation"
+      >
         {sections.map((section) => (
           <div key={section.title} className="sidebar-section">
             <div className="sidebar-label px-3 mb-2">{section.title}</div>
@@ -184,6 +194,8 @@ const Sidebar = ({ isOpen = false, onClose, allowDesktop = false }) => {
                     to={item.path}
                     end={item.end ?? true}
                     onClick={onClose}
+                    aria-label={item.label}
+                    title={item.label}
                     className={navLinkClass}
                   >
                     <Icon size={19} strokeWidth={1.75} />

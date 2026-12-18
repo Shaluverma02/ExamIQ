@@ -11,20 +11,25 @@ const MainLayout = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { pathname } = useLocation();
   const { role, user } = useContext(AuthContext);
+  const isStudent = (role || user?.role || '').toLowerCase() === 'student';
   const closeSidebar = useCallback(() => setMobileSidebarOpen(false), []);
-
-  const hideSidebar = pathname.startsWith('/student/practice') || pathname.startsWith('/student/problem/');
 
   useEffect(() => { setMobileSidebarOpen(false); }, [pathname]);
 
   return (
-    <div className={`app-shell app-shell-auth${hideSidebar ? ' app-shell-no-sidebar' : ''}`} data-workspace={role || user?.role || 'student'}>
+    <div
+      className="app-shell app-shell-auth"
+      data-workspace={role || user?.role || 'student'}
+      data-sidebar-compact={isStudent}
+    >
       <a href="#main-content" className="skip-link">Skip to content</a>
-      {!hideSidebar && <div className="app-sidebar-slot"><Sidebar /></div>}
-      <Sidebar isOpen={mobileSidebarOpen} onClose={closeSidebar} allowDesktop={hideSidebar} />
+      <div className="app-sidebar-slot">
+        <Sidebar />
+      </div>
+      <Sidebar isOpen={mobileSidebarOpen} onClose={closeSidebar} allowDesktop={isStudent} />
       <div className="app-workspace">
         <Navbar mobileSidebarOpen={mobileSidebarOpen}
-          showSidebarToggle={hideSidebar}
+          showSidebarToggle={isStudent}
           onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)} />
         <main id="main-content" className="app-main app-content" tabIndex={-1}>
           <div className="page-shell"><Outlet /></div>
