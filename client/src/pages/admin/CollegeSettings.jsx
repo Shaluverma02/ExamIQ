@@ -20,6 +20,7 @@ export default function CollegeSettings() {
         ...Object.fromEntries(['domain', 'logoUrl', 'address', 'contactEmail', 'contactPhone'].map(field => [field, res.data.college[field] || ''])),
         allowSelfRegistration: res.data.college.settings?.allowSelfRegistration !== false,
         requireInviteCode: res.data.college.settings?.requireInviteCode === true,
+        inviteCode: res.data.college.settings?.inviteCode || '',
       });
     }
     catch (e) { setError(getApiErrorMessage(e)); }
@@ -30,10 +31,10 @@ export default function CollegeSettings() {
     event.preventDefault(); if (saving || !college) return;
     setSaving(true); setError('');
     try {
-      const { allowSelfRegistration, requireInviteCode, ...details } = form;
+      const { allowSelfRegistration, requireInviteCode, inviteCode, ...details } = form;
       const response = await API.put('/colleges/' + college._id, {
         ...details,
-        settings: { ...college.settings, allowSelfRegistration, requireInviteCode },
+        settings: { ...college.settings, allowSelfRegistration, requireInviteCode, inviteCode: String(inviteCode || '').trim().toUpperCase() },
       });
       setCollege(response.data.college);
       toast.success('College settings updated.');
@@ -105,8 +106,19 @@ export default function CollegeSettings() {
               />
               <span className="form-check-label">Require an invite code</span>
             </label>
+            {form.requireInviteCode && (
+              <div className="mb-3">
+                <Input
+                  label="Invite code"
+                  placeholder="e.g. RRIMT2026"
+                  value={form.inviteCode || ''}
+                  disabled={saving}
+                  onChange={(event) => setForm((previous) => ({ ...previous, inviteCode: event.target.value.toUpperCase().replace(/\s/g, '') }))}
+                />
+              </div>
+            )}
             <p className="form-text mb-4">
-              Public registration is available only when self-registration is allowed and invite-code requirement is off.
+              When invite codes are enabled, students must enter the code set here before they can register.
             </p>
             <div className="d-flex justify-content-end">
               <Button type="submit" loading={saving}>

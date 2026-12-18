@@ -57,7 +57,7 @@ const roleStyles = {
   recruiter: { icon: Building2, label: 'Recruiter', color: 'var(--app-blue)' },
 };
 
-const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen }) => {
+const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen, showSidebarToggle = false }) => {
   const { user, logout, activeCollege, memberships, switchCollege } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
@@ -183,7 +183,7 @@ const Navbar = ({ onToggleMobileSidebar, mobileSidebarOpen }) => {
         <div className="d-flex align-items-center gap-3 min-width-0">
           <button
             type="button"
-            className="btn btn-outline-secondary btn-sm d-lg-none"
+            className={`btn btn-outline-secondary btn-sm${showSidebarToggle ? '' : ' d-lg-none'}`}
             onClick={onToggleMobileSidebar}
             aria-label="Open navigation"
             aria-expanded={mobileSidebarOpen}

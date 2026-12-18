@@ -185,6 +185,14 @@ const PracticePlayground = () => {
   const [language, setLanguage] = useState('javascript');
 
   const [problems, setProblems] = useState([]);
+  const [solvedProblemIds, setSolvedProblemIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('examiq-solved-problems');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [selectedProblem, setSelectedProblem] = useState(null);
 
   const [problemDetails, setProblemDetails] = useState(null);
@@ -485,6 +493,11 @@ const PracticePlayground = () => {
       setSubmissionResult(submission);
 
       if (submission.status === 'Accepted') {
+        if (selectedProblem?._id && !solvedProblemIds.includes(selectedProblem._id)) {
+          const updated = [...solvedProblemIds, selectedProblem._id];
+          setSolvedProblemIds(updated);
+          try { localStorage.setItem('examiq-solved-problems', JSON.stringify(updated)); } catch {}
+        }
         setOutputStatus('success');
 
         setOutput(
@@ -646,7 +659,7 @@ const PracticePlayground = () => {
       <div className="card practice-ide-toolbar p-3 border rounded-3 mb-3 shadow-sm">
         {/* Left: Quick Problem Select Dropdown & Title */}
         <div className="practice-ide-problem d-flex align-items-center gap-3">
-          <div className="p-2 bg-primary bg-opacity-20 text-primary rounded-3 flex-shrink-0">
+          <div className="p-2 bg-primary bg-opacity-10 text-primary rounded-3 flex-shrink-0">
             <Cpu size={22} />
           </div>
 
@@ -890,6 +903,7 @@ const PracticePlayground = () => {
                       .filter((p) => p.title?.toLowerCase().includes(searchQuery.toLowerCase()) || p.category?.toLowerCase().includes(searchQuery.toLowerCase()))
                       .map((problem) => {
                         const isSelected = selectedProblem?._id === problem._id;
+                        const isSolved = Boolean(problem.solved || solvedProblemIds.includes(problem._id));
                         return (
                           <button
                             key={problem._id}
@@ -907,17 +921,28 @@ const PracticePlayground = () => {
                               <Code2 size={15} className="flex-shrink-0 text-info" />
                               <span className="text-truncate">{problem.title}</span>
                             </div>
-                            <span
-                              className={`badge flex-shrink-0 ms-2 ${
-                                problem.difficulty === 'easy'
-                                  ? 'bg-success'
-                                  : problem.difficulty === 'medium'
-                                  ? 'bg-warning text-dark'
-                                  : 'bg-danger'
-                              }`}
-                            >
-                              {problem.difficulty}
-                            </span>
+                            <div className="d-flex align-items-center gap-2 flex-shrink-0 ms-2">
+                              <span
+                                className={`badge ${
+                                  isSolved
+                                    ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'
+                                    : 'bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25'
+                                }`}
+                              >
+                                {isSolved ? 'Solved' : 'Unsolved'}
+                              </span>
+                              <span
+                                className={`badge ${
+                                  problem.difficulty === 'easy'
+                                    ? 'bg-success'
+                                    : problem.difficulty === 'medium'
+                                    ? 'bg-warning text-dark'
+                                    : 'bg-danger'
+                                }`}
+                              >
+                                {problem.difficulty}
+                              </span>
+                            </div>
                           </button>
                         );
                       })}

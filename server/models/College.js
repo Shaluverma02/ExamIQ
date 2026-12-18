@@ -15,6 +15,7 @@ const collegeSchema = new mongoose.Schema(
     settings: {
       allowSelfRegistration: { type: Boolean, default: true },
       requireInviteCode: { type: Boolean, default: false },
+      inviteCode: { type: String, trim: true, uppercase: true, default: '' },
     },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },

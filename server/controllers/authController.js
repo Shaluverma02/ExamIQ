@@ -186,6 +186,7 @@ exports.register = async (req, res, next) => {
       collegeId,
       collegeName,
       collegeCode,
+      inviteCode,
       course,
       branch,
       semester,
@@ -216,8 +217,15 @@ exports.register = async (req, res, next) => {
     }
 
     const collegeDoc = await College.findById(collegeId);
-    if (!collegeDoc || collegeDoc.isDeleted || !collegeDoc.isActive || !collegeDoc.settings?.allowSelfRegistration || collegeDoc.settings?.requireInviteCode) {
+    if (!collegeDoc || collegeDoc.isDeleted || !collegeDoc.isActive || !collegeDoc.settings?.allowSelfRegistration) {
       return res.status(400).json({ success: false, message: 'This college is not available for self registration' });
+    }
+    if (collegeDoc.settings?.requireInviteCode) {
+      const expectedCode = String(collegeDoc.settings.inviteCode || '').trim();
+      const submittedCode = String(inviteCode || '').trim();
+      if (!expectedCode || submittedCode.toUpperCase() !== expectedCode.toUpperCase()) {
+        return res.status(400).json({ success: false, code: 'INVALID_INVITE_CODE', message: 'Invalid or missing invite code' });
+      }
     }
     let targetGroup = null;
     if (groupId) {

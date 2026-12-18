@@ -23,6 +23,7 @@ const CollegeField = ({ formData, setFormData, publicColleges, error }) => (
           collegeId: selected?._id || '',
           college: selected?.name || '',
           groupId: '',
+          inviteCode: '',
         });
       }}
       required
@@ -95,6 +96,7 @@ const Register = () => {
     branch: '',
     semester: '',
     rollNumber: '',
+    inviteCode: '',
     customFields: {},
   });
 
@@ -186,6 +188,13 @@ const Register = () => {
     if (!formData.college.trim()) {
       setErrors({ college: 'College or institution is required' });
       toast.warning('Please enter or select your college');
+      return;
+    }
+
+    const selectedCollege = publicColleges.find((college) => college._id === formData.collegeId);
+    if (selectedCollege?.settings?.requireInviteCode && !formData.inviteCode.trim()) {
+      setErrors({ inviteCode: 'Invite code is required for this college' });
+      toast.warning('Enter the invite code provided by your institution');
       return;
     }
 
@@ -374,6 +383,20 @@ const Register = () => {
                   publicColleges={publicColleges}
                   error={errors.college}
                 />
+
+                {publicColleges.find((college) => college._id === formData.collegeId)?.settings?.requireInviteCode && (
+                  <Input
+                    label="College invite code"
+                    placeholder="Enter invite code"
+                    value={formData.inviteCode}
+                    error={errors.inviteCode}
+                    required
+                    onChange={(e) => {
+                      setFormData({ ...formData, inviteCode: e.target.value.toUpperCase().replace(/\s/g, '') });
+                      setErrors((previous) => ({ ...previous, inviteCode: '' }));
+                    }}
+                  />
+                )}
 
                 <div className="mb-3">
                   <label htmlFor="registration-group" className="form-label d-flex justify-content-between align-items-center">

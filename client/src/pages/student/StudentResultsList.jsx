@@ -60,26 +60,33 @@ const StudentResultsList = () => {
 
   return (
     <div className="student-page">
-      <PageHeader eyebrow="Your progress" title="Assessment results" description="Review your scores, understand your progress, and plan your next step." />
+      <div className="row g-3 mb-4">
+        <div className="col-12 col-sm-4"><StatCard icon={Trophy} label="Total attempts" value={loading ? '…' : error ? '—' : results.length + lockedResults.length} trend="Evaluated assessments" /></div>
+        <div className="col-12 col-sm-4"><StatCard icon={CheckCircle2} label="Assessments passed" value={loading ? '…' : error ? '—' : passCount} trend="Your successful attempts" /></div>
+        <div className="col-12 col-sm-4"><StatCard icon={Clock} label="Average score" value={loading ? '…' : error || !results.length ? '—' : avgScore + '%'} trend="Across evaluated attempts" /></div>
+      </div>
+
       <div className="student-toolbar">
         <div className="d-flex align-items-center flex-wrap gap-3 w-100 justify-content-between">
-          <button
-            className="btn btn-outline-secondary d-flex align-items-center gap-2"
-            onClick={handleDownloadExcel}
-            disabled={downloadingExcel || loading || results.length === 0}
-          >
-            {downloadingExcel ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
-                Downloading...
-              </>
-            ) : (
-              <>
-                <Download size={15} /> Download Excel
-              </>
-            )}
-          </button>
-          <button type="button" className="btn btn-outline-secondary" onClick={fetchResults} disabled={loading}>Refresh results</button>
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <button
+              className="btn btn-outline-secondary d-flex align-items-center gap-2"
+              onClick={handleDownloadExcel}
+              disabled={downloadingExcel || loading || results.length === 0}
+            >
+              {downloadingExcel ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                  Downloading...
+                </>
+              ) : (
+                <>
+                  <Download size={15} /> Download Excel
+                </>
+              )}
+            </button>
+            <button type="button" className="btn btn-outline-secondary" onClick={fetchResults} disabled={loading}>Refresh results</button>
+          </div>
           <div className="position-relative student-search">
             <Search size={16} className="position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" />
             <input
@@ -91,12 +98,6 @@ const StudentResultsList = () => {
             />
           </div>
         </div>
-      </div>
-
-      <div className="row g-3 mb-4">
-        <div className="col-12 col-sm-4"><StatCard icon={Trophy} label="Total attempts" value={loading ? '…' : error ? '—' : results.length + lockedResults.length} trend="Evaluated assessments" /></div>
-        <div className="col-12 col-sm-4"><StatCard icon={CheckCircle2} label="Assessments passed" value={loading ? '…' : error ? '—' : passCount} trend="Your successful attempts" /></div>
-        <div className="col-12 col-sm-4"><StatCard icon={Clock} label="Average score" value={loading ? '…' : error || !results.length ? '—' : avgScore + '%'} trend="Across evaluated attempts" /></div>
       </div>
       {!loading && !error && lockedResults.filter(result => (result.examId?.title || '').toLowerCase().includes(search.toLowerCase())).map(result => <section key={result._id} className="card p-4 mb-3"><div className="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 className="h6 mb-0">{result.examId?.title || 'Assessment'} · Attempt {result.attemptNumber || 1}</h2><span className="badge bg-warning">Locked for analysis</span></div><p className="small text-muted mt-2 mb-0">{result.releaseAt ? 'Available on ' + new Date(result.releaseAt).toLocaleString() : 'Your faculty will release this result.'}</p></section>)}
       {/* Results List */}
@@ -144,7 +145,7 @@ const StudentResultsList = () => {
                   <div className="d-flex align-items-center gap-3">
                     <div
                       className={`p-3 rounded-3 ${
-                        isPass ? 'bg-success bg-opacity-20 text-success' : 'bg-danger bg-opacity-20 text-danger'
+                        isPass ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'
                       }`}
                     >
                       {isPass ? <CheckCircle2 size={24} /> : <XCircle size={24} />}

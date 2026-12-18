@@ -234,7 +234,7 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   margin-top: auto;
   padding: 1rem 1.15rem;
   border-top: 1px solid var(--sidebar-divider, #f1f5f9);
-  background: var(--sidebar-bottom-bg, transparent);
+  background: var(--app-surface);
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -257,12 +257,12 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .sidebar-bottom strong {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--sidebar-user-name, #0f172a);
+  color: var(--app-text);
   line-height: 1.25;
 }
 .sidebar-bottom small {
   font-size: 0.72rem;
-  color: var(--sidebar-user-role, #64748b);
+  color: var(--app-muted);
   font-weight: 500;
   text-transform: capitalize;
 }

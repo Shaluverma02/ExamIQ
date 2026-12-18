@@ -58,6 +58,44 @@
 @media(prefers-reduced-motion:reduce) { .auth-refresh * { transition:none !important; animation:none !important; } }
 
 .eq-auth.auth-refresh { display:grid; height:100vh; height:100dvh; min-height:0; overflow:hidden; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); }
+.eq-auth.auth-refresh.auth-no-story {
+ display:block;
+ height:100vh;
+ height:100dvh;
+ overflow:hidden;
+}
+.auth-refresh.auth-no-story .auth-content {
+ width:100%;
+ max-width:none;
+ height:100%;
+ overflow-y:auto;
+ scrollbar-width:thin;
+}
+.auth-refresh.auth-no-story .auth-content::-webkit-scrollbar {
+ display:block;
+ width:8px;
+}
+.auth-refresh.auth-no-story .auth-content::-webkit-scrollbar-thumb {
+ background:var(--app-border);
+ border-radius:8px;
+}
+.auth-refresh.auth-no-story .auth-topbar {
+ justify-content:space-between;
+}
+.auth-refresh.auth-no-story .auth-mobile-brand {
+ display:inline-flex;
+}
+.eq-auth.auth-refresh.auth-mode-login {
+ box-sizing:border-box;
+ padding:0;
+}
+.auth-refresh.auth-mode-login .auth-form-container {
+ width:min(100%,calc(var(--auth-form-width) + 2.5rem));
+ padding:0;
+}
+.auth-refresh.auth-mode-login .auth-card {
+ padding:24px;
+}
 .auth-refresh .auth-story { display:flex; flex-direction:column; justify-content:space-between; gap:1rem; min-width:0; min-height:0; padding:1.5rem clamp(1.5rem,3vw,3rem); }
 .auth-refresh .auth-story-content { width:100%; max-width:470px; padding:0; margin:auto 0; }
 .auth-refresh .auth-story-title { margin:.85rem 0 .65rem; font-size:clamp(2rem,3vw,3rem); }
@@ -72,6 +110,11 @@
 .auth-refresh .auth-form-footer { margin-top:.75rem; text-align:center; }
 
 @media(max-width:767.98px) {
+ .eq-auth.auth-refresh.auth-mode-login {
+  padding:0;
+  gap:0;
+  grid-template-columns:minmax(0,1fr);
+ }
  .eq-auth.auth-refresh { display:grid; height:100vh; height:100dvh; min-height:0; overflow:hidden; grid-template-columns:minmax(0,1fr); grid-template-rows:150px minmax(0,1fr); }
  .auth-refresh .auth-story { position:relative; justify-content:center; padding:.75rem 1rem; }
  .auth-refresh .auth-story > a, .auth-refresh .auth-story-footer { display:none; }

@@ -116,7 +116,7 @@ const recruiterSections = [
   },
 ];
 
-const Sidebar = ({ isOpen = false, onClose }) => {
+const Sidebar = ({ isOpen = false, onClose, allowDesktop = false }) => {
   const { role, user } = useContext(AuthContext);
   const drawerRef = useRef(null);
 
@@ -208,7 +208,7 @@ const Sidebar = ({ isOpen = false, onClose }) => {
   if (!isOpen) return content;
 
   return (
-    <div className="d-lg-none">
+    <div className={allowDesktop ? '' : 'd-lg-none'}>
       <div
         className="mobile-sidebar-backdrop position-fixed top-0 start-0 w-100 h-100"
         onMouseDown={onClose}

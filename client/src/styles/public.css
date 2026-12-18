@@ -208,7 +208,16 @@
   .eq-public .landing-nav-links { gap: 1rem; }
   .eq-public .landing-nav-links a { font-size: .7rem; }
   .eq-public .landing-nav-actions { gap: .65rem; }
-  .eq-public .landing-hero { gap: 2rem; }
+  .eq-public .landing-container { width: min(100% - 3rem, 720px); }
+  .eq-public .landing-nav { gap: 1rem; }
+  .eq-public-menu { display: inline-flex; }
+  .eq-public .landing-nav-links { display: none; }
+  .eq-public .landing-nav-links.is-open { position: absolute; top: calc(100% - 1px); right: 0; left: 0; z-index: 20; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: .5rem; background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 0 0 12px 12px; box-shadow: var(--app-shadow); }
+  .eq-public .landing-nav-links a { padding: .8rem; font-size: .85rem; }
+  .eq-public .landing-hero { grid-template-columns: 1fr; gap: 2.8rem; min-height: auto; padding-block: 4rem; }
+  .eq-public .landing-headline { font-size: clamp(2.7rem, 7vw, 4rem); }
+  .eq-public .landing-hero-copy { max-width: 600px; }
+  .eq-public .landing-preview-wrap { width: 100%; max-width: 600px; margin-inline: auto; }
   .eq-preview-layout { grid-template-columns: 100px minmax(0, 1fr); }
   .eq-preview-sidebar { padding-inline: .35rem; }
   .eq-preview-sidebar > span { gap: .35rem; font-size: .55rem; }

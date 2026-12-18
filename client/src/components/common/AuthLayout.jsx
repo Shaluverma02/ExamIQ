@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Code2, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import Brand from './Brand';
 import ThemeToggle from './ThemeToggle';
 import '../../styles/public.css';
@@ -18,10 +18,11 @@ const AuthLayout = ({
   storyDescription = 'Build your skills, take on new challenges, and turn your potential into progress.',
 }) => {
   const showAccountTabs = mode === 'login' || mode === 'register';
+  const hasNoStoryPanel = ['login', 'register', 'forgot'].includes(mode);
 
   return (
-    <main className={`auth-shell eq-auth ${mode ? `auth-refresh auth-mode-${mode}` : ''}`}>
-      <aside className="auth-story">
+    <main className={`auth-shell eq-auth ${mode ? `auth-refresh auth-mode-${mode}` : ''}${hasNoStoryPanel ? ' auth-no-story' : ''}`}>
+      {!hasNoStoryPanel && <aside className="auth-story">
         <Link to="/" className="text-decoration-none" aria-label="ExamiQ home">
           <Brand inverted />
         </Link>
@@ -29,18 +30,13 @@ const AuthLayout = ({
           <div className="auth-story-kicker"><span /> {storyKicker}</div>
           <h2 className="auth-story-title">{storyTitle}</h2>
           <p className="auth-story-description">{storyDescription}</p>
-          {mode && mode !== 'forgot' && <div className="auth-learning-art" aria-hidden="true">
-            <img className="auth-learning-image" src="/auth-study.svg" alt="" />
-            <span className="auth-art-code"><Code2 size={22} /> Build your skills</span>
-            <span className="auth-art-spark"><Sparkles size={20} /> Ready for more</span>
-          </div>}
         </div>
         <div className="auth-story-footer"><ShieldCheck size={16} /><span>One workspace. Every role. Shared progress.</span></div>
-      </aside>
+      </aside>}
 
       <div className="auth-content">
         <div className="auth-topbar">
-          {mode !== 'forgot' && <Link to="/" className="auth-mobile-brand text-decoration-none" aria-label="ExamiQ home"><Brand compact /></Link>}
+          {hasNoStoryPanel && <Link to="/" className="auth-mobile-brand text-decoration-none" aria-label="ExamiQ home"><Brand compact /></Link>}
           <Link to={mode === 'forgot' ? '/login' : '/'} className="auth-home-link"><ArrowLeft size={16} /> {mode === 'forgot' ? 'Back to sign in' : 'Back to home'}</Link>
           <ThemeToggle />
         </div>

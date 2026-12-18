@@ -612,7 +612,10 @@ exports.sendEmailBroadcast = async (req, res, next) => {
 
 exports.getCategories = async (req, res, next) => {
   try {
-    const categories = await Category.find(collegeFilter(req)).sort({ name: 1 });
+    const categories = await Category.find(collegeFilter(req))
+      .populate('courseIds', 'name code')
+      .populate('courseId', 'name code')
+      .sort({ name: 1 });
     res.status(200).json({ success: true, categories });
   } catch (err) {
     next(err);
@@ -622,17 +625,40 @@ exports.getCategories = async (req, res, next) => {
 exports.createCategory = async (req, res, next) => {
   try {
     const name = String(req.body.name || '').trim();
-    const courseId = String(req.body.courseId || '').trim();
-    if (!name || !isObjectId(courseId)) {
-      return res.status(400).json({ success: false, message: 'Category name and course are required' });
+    const requestedIds = Array.isArray(req.body.courseIds)
+      ? req.body.courseIds
+      : [req.body.courseId];
+    const courseIds = [...new Set(requestedIds.map(String).filter(isObjectId))];
+    if (!name || !courseIds.length) {
+      return res.status(400).json({ success: false, message: 'Category name and at least one course are required' });
     }
 
-    const course = await Course.findOne({ _id: courseId, ...collegeFilter(req) });
-    if (!course) return res.status(404).json({ success: false, message: 'Course not found in this college' });
+    const courses = await Course.find({ _id: { $in: courseIds }, ...collegeFilter(req) }).select('_id');
+    if (!courses.length) return res.status(404).json({ success: false, message: 'Course not found in this college' });
+    if (courses.length !== courseIds.length) return res.status(404).json({ success: false, message: 'One or more courses were not found in this college' });
+
+    const normalizedName = name.toLowerCase();
+    const existing = await Category.findOne({
+      ...collegeFilter(req),
+      name: { $regex: `^${normalizedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+    });
+    if (existing) {
+      const mappedIds = new Set([
+        ...(existing.courseIds || []).map(String),
+        ...(existing.courseId ? [String(existing.courseId)] : []),
+        ...courseIds,
+      ]);
+      existing.courseIds = [...mappedIds];
+      existing.courseId = courseIds[0];
+      await existing.save();
+      await existing.populate('courseIds', 'name code');
+      return res.status(200).json({ success: true, category: existing, reused: true });
+    }
 
     const category = await Category.create({
       collegeId: req.collegeId || undefined,
-      courseId: course._id,
+      courseId: courseIds[0],
+      courseIds,
       name,
       description: req.body.description,
       createdBy: req.user._id,
@@ -657,7 +683,13 @@ exports.assignCategoryCourse = async (req, res, next) => {
     if (!category) return res.status(404).json({ success: false, message: 'Category not found in this college' });
     if (!course) return res.status(404).json({ success: false, message: 'Course not found in this college' });
 
-    category.courseId = course._id;
+    const mappedIds = new Set([
+      ...(category.courseIds || []).map(String),
+      ...(category.courseId ? [String(category.courseId)] : []),
+      String(course._id),
+    ]);
+    category.courseIds = [...mappedIds];
+    category.courseId = category.courseIds[0];
     await category.save();
     res.status(200).json({ success: true, category });
   } catch (err) {

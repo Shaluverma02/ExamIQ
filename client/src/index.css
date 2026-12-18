@@ -85,7 +85,7 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 small, .small { font-size: .875rem; }
 .app-brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--app-text); }
 .brand-mark { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; background: var(--app-primary-fill); color: #fff; border-radius: 13px; }
-.brand-wordmark { font-family: var(--app-heading); font-size: 1.4rem; font-weight: 800; letter-spacing: -.07em; }
+.brand-wordmark { font-family: var(--app-heading); font-size: 1.4rem; font-weight: 800; letter-spacing: -.07em; color: var(--app-text); }
 .brand-wordmark > span:first-child { font-weight: 600; }
 .brand-dot { color: var(--app-blue); }
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; width: 42px; min-height: 42px; padding: .6rem; background: var(--app-surface); color: var(--app-muted); border: 1px solid var(--app-border); border-radius: 12px; transition: background .15s, color .15s; }
@@ -120,6 +120,7 @@ small, .small { font-size: .875rem; }
 .app-shell { min-height: 100vh; background: var(--app-bg); color: var(--app-text); }
 .app-sidebar-slot { position: fixed; inset: 0 auto 0 0; width: var(--app-sidebar-width); z-index: 1040; }
 .app-workspace { margin-left: var(--app-sidebar-width); min-width: 0; }
+.app-shell-no-sidebar .app-workspace { margin-left: 0; }
 .app-navbar { min-height: 80px; background: var(--app-surface); border-bottom: 1px solid var(--app-border); z-index: 1030; }
 .app-navbar > .container-fluid { gap: 1rem; flex-wrap: nowrap; }
 .navbar-breadcrumb { align-items: center; gap: .75rem; color: var(--app-muted); font-size: .875rem; }

@@ -9,9 +9,8 @@ exports.getPublicColleges = async (req, res, next) => {
       isDeleted: { $ne: true },
       isActive: true,
       'settings.allowSelfRegistration': true,
-      'settings.requireInviteCode': { $ne: true },
     })
-      .select('name code logoUrl domain')
+      .select('name code logoUrl domain settings.allowSelfRegistration settings.requireInviteCode')
       .sort({ name: 1 });
 
     res.status(200).json({ success: true, colleges });
@@ -114,6 +113,11 @@ exports.updateCollege = async (req, res, next) => {
     const allowed = ['name', 'domain', 'logoUrl', 'address', 'contactEmail', 'contactPhone', 'isActive'];
     if (req.user.role === 'college_admin') allowed.push('settings');
     if (req.user.role === 'college_admin' && ['name', 'code', 'isActive'].some(field => req.body[field] !== undefined)) return res.status(403).json({ success: false, message: 'Only Super Admin can change college identity or active status' });
+    if (req.body.settings && req.body.settings.requireInviteCode === true) {
+      const inviteCode = String(req.body.settings.inviteCode ?? college.settings?.inviteCode ?? '').trim();
+      if (!inviteCode) return res.status(400).json({ success: false, message: 'Enter an invite code before requiring one for registration' });
+      req.body.settings.inviteCode = inviteCode.toUpperCase();
+    }
     allowed.forEach((field) => {
       if (req.body[field] !== undefined) college[field] = req.body[field];
     });

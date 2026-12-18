@@ -11,7 +11,7 @@ const CategoryCourseManager = () => {
   const [categories, setCategories] = useState([]);
   const [courses, setCourses] = useState([]);
   const [newCatName, setNewCatName] = useState('');
-  const [newCatCourseId, setNewCatCourseId] = useState('');
+  const [newCatCourseIds, setNewCatCourseIds] = useState([]);
   const [newCourseName, setNewCourseName] = useState('');
   const [newCourseCode, setNewCourseCode] = useState('');
   const [loading, setLoading] = useState(true);
@@ -36,13 +36,14 @@ const CategoryCourseManager = () => {
 
   const handleAddCategory = async (e) => {
     e.preventDefault();
-    if (!newCatName.trim() || !newCatCourseId) return toast.warning('Category name and course are required');
+    if (!newCatName.trim() || !newCatCourseIds.length) return toast.warning('Category name and at least one course are required');
     if (saving) return;
     setSaving('category');
     try {
-      await API.post('/admin/categories', { name: newCatName.trim(), courseId: newCatCourseId });
-      toast.success('Category added');
+      const response = await API.post('/admin/categories', { name: newCatName.trim(), courseIds: newCatCourseIds });
+      toast.success(response.data.reused ? 'Category linked to the selected courses' : 'Category added');
       setNewCatName('');
+      setNewCatCourseIds([]);
       await fetchData();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to add category');
@@ -68,7 +69,7 @@ const CategoryCourseManager = () => {
     setSaving('course');
     try {
       const response = await API.post('/admin/courses', { name: newCourseName.trim(), code: newCourseCode.trim().toUpperCase() });
-      setNewCatCourseId(response.data.course?._id || '');
+      setNewCatCourseIds((current) => [...new Set([...current, response.data.course?._id].filter(Boolean))]);
       toast.success('Course added. Now choose it when adding a category.');
       setNewCourseName('');
       setNewCourseCode('');
@@ -163,13 +164,26 @@ const CategoryCourseManager = () => {
                   <FolderTree size={17} aria-hidden="true" />
                   <input id="new-subject-category" aria-label="New subject category" className="form-control" placeholder="e.g. Computer science" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} required />
                 </div>
-                <label className="ca-academic-field-label" htmlFor="category-course">Link to course</label>
-                <select id="category-course" aria-label="Course for new category" className="form-select" value={newCatCourseId} onChange={(e) => setNewCatCourseId(e.target.value)} required disabled={courses.length === 0}>
-                  <option value="">{courses.length ? 'Select a course' : 'Add a course first'}</option>
-                  {courses.map((course) => <option key={course._id} value={course._id}>{course.name} ({course.code})</option>)}
-                </select>
+                <label className="ca-academic-field-label">Link to courses</label>
+                <div className="d-flex flex-wrap gap-2" aria-label="Courses for new category">
+                  {courses.length === 0 ? (
+                    <span className="small text-muted">Add a course first</span>
+                  ) : courses.map((course) => (
+                    <label key={course._id} className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="form-check-input m-0"
+                        checked={newCatCourseIds.includes(course._id)}
+                        onChange={(e) => setNewCatCourseIds((current) => e.target.checked
+                          ? [...new Set([...current, course._id])]
+                          : current.filter((id) => id !== course._id))}
+                      />
+                      {course.name} ({course.code})
+                    </label>
+                  ))}
+                </div>
                 <div className="ca-academic-form-footer">
-                  <span>{courses.length ? 'This category will be linked to the selected course.' : 'A course is needed before you can add a category.'}</span>
+                  <span>{courses.length ? 'One category can be linked to multiple courses.' : 'A course is needed before you can add a category.'}</span>
                   <button type="submit" disabled={!!saving || courses.length === 0} className="btn btn-primary ca-academic-add-button"><Plus size={16} /><span>Add category</span></button>
                 </div>
               </form>
@@ -181,20 +195,23 @@ const CategoryCourseManager = () => {
               ) : (
                 <div className="vstack gap-2">
                   {categories.map((item) => {
-                    const categoryCourseId = item.courseId?._id || item.courseId;
-                    const categoryCourse = courses.find((course) => course._id === String(categoryCourseId));
+                    const categoryCourseIds = (item.courseIds?.length
+                      ? item.courseIds
+                      : [item.courseId]).filter(Boolean).map((course) => course._id || course);
+                    const categoryCourses = courses.filter((course) => categoryCourseIds.includes(course._id));
+                    const unmappedCourses = courses.filter((course) => !categoryCourseIds.includes(course._id));
                     return (
                       <div key={item._id} className="ca-academic-list-item">
                         <span className="ca-academic-list-icon ca-academic-category-list-icon"><FolderTree size={17} /></span>
                         <div className="ca-academic-list-copy">
                           <strong>{item.name}</strong>
-                          {categoryCourse ? (
-                            <span>{categoryCourse.name} · {categoryCourse.code}</span>
+                          {categoryCourses.length ? (
+                            <span>{categoryCourses.map((course) => `${course.name} · ${course.code}`).join('  |  ')}</span>
                           ) : (
                             <span className="ca-academic-unassigned">Course not assigned yet</span>
                           )}
                         </div>
-                        {!categoryCourse && (
+                        {unmappedCourses.length > 0 && (
                           <select
                             aria-label={`Assign course to ${item.name}`}
                             className="form-select form-select-sm ca-academic-assign-select"
@@ -202,8 +219,8 @@ const CategoryCourseManager = () => {
                             onChange={(e) => handleAssignCourse(item._id, e.target.value)}
                             disabled={!!saving || courses.length === 0}
                           >
-                            <option value="">Select course</option>
-                            {courses.map((course) => <option key={course._id} value={course._id}>{course.name}</option>)}
+                            <option value="">Add course</option>
+                            {unmappedCourses.map((course) => <option key={course._id} value={course._id}>{course.name}</option>)}
                           </select>
                         )}
                       </div>
